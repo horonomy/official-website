@@ -8,8 +8,8 @@
  * vocabulary (HORO-282 — adds `experimental`, drops nothing), used by the
  * System Map / Horo Run Atlas. The two vocabularies are not the same set
  * (`experimental` has no portfolio-lifecycle counterpart) and the same
- * product can legitimately carry a different label on each axis today (AI
- * Agent Assembly is `beta` here, `release_candidate` on the portfolio axis)
+ * product may in principle carry a different label on each axis (today the
+ * two agree for every product that appears on both)
  * — see `productRegistry.ts`'s header comment and `atlas/render.mjs`'s
  * maturity-pill note for the full rationale. Do not merge these two files;
  * that reconciliation, if ever warranted, is a separate future decision.
