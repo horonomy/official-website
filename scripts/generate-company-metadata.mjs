@@ -35,9 +35,9 @@ const OUT_PATH = join(REPO_ROOT, 'src', 'generated', 'company-metadata.ts');
 
 const REGISTRY_SOURCE = {
   repo: 'horonomy/.github',
-  commit: 'a989a3519a792c3a4c590086073885996172b65a',
+  commit: '8decc7dafb535d6f6aa5b9e5f12307f87c1fac29',
   path: 'metadata/generated/company.json',
-  blob: '969b36b42b863c75028ea3a37c27aafbe260c21c',
+  blob: 'd6c60cc1905fb3eacd159bbe27d2dd2bfe5daba6',
 };
 
 // Vendored verbatim from the pinned company.json above.
@@ -56,8 +56,69 @@ const REGISTRY = {
       github_org: 'https://github.com/ai-agent-assembly',
       lifecycle: 'release_candidate',
     },
-    {id: 'archeweave', name: 'ArcheWeave', website: null, github_org: null, lifecycle: 'coming_soon'},
-    {id: 'harbinger', name: 'Harbinger', website: null, github_org: null, lifecycle: 'coming_soon'},
+    {
+      id: 'octans',
+      name: 'Octans',
+      website: 'https://octans.horonom.com',
+      github_org: null,
+      lifecycle: 'coming_soon',
+    },
+    {
+      id: 'circinus',
+      name: 'Circinus',
+      website: 'https://circinus.horonom.com',
+      github_org: null,
+      lifecycle: 'coming_soon',
+    },
+    {
+      id: 'ophiuchus',
+      name: 'Ophiuchus',
+      website: 'https://ophiuchus.horonom.com',
+      github_org: null,
+      lifecycle: 'coming_soon',
+    },
+    {
+      id: 'fornax',
+      name: 'Fornax',
+      website: 'https://fornax.horonom.com',
+      github_org: null,
+      lifecycle: 'coming_soon',
+    },
+    {
+      id: 'horologium',
+      name: 'Horologium',
+      website: 'https://horologium.horonom.com',
+      github_org: null,
+      lifecycle: 'coming_soon',
+    },
+    {
+      id: 'libra-governor',
+      name: 'Libra Governor',
+      website: 'https://libra.horonom.com',
+      github_org: 'https://github.com/horonomy/libra-governor',
+      lifecycle: 'coming_soon',
+    },
+    {
+      id: 'eltanin',
+      name: 'Eltanin',
+      website: 'https://eltanin.horonom.com',
+      github_org: 'https://github.com/horonomy/eltanin',
+      lifecycle: 'coming_soon',
+    },
+    {
+      id: 'archeweave',
+      name: 'ArcheWeave',
+      website: null,
+      github_org: null,
+      lifecycle: 'coming_soon',
+    },
+    {
+      id: 'harbinger',
+      name: 'Harbinger',
+      website: null,
+      github_org: null,
+      lifecycle: 'coming_soon',
+    },
   ],
 };
 
