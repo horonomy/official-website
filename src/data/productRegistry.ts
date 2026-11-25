@@ -96,7 +96,12 @@ export const PRODUCT_REGISTRY: readonly ProductEntry[] = [
     problem:
       'Gives AI agents a runtime with permissions, approval checkpoints, and an audit trail instead of unrestricted tool access.',
     tagline: 'Argo Navis',
-    maturity: 'beta',
+    // The product's own docs hub publishes "Release candidate" for the whole
+    // product (`v0.0.1-rc`; ai-agent-assembly/docs, docs/src/source-of-truth.md),
+    // and its latest published build is a `v0.0.1-rc.N` pre-release. `beta`
+    // here (carried since HORO-282) understated that and disagreed with the
+    // company registry's `release_candidate` (HORO-2648).
+    maturity: 'release_candidate',
     // Agent Assembly is the one product that keeps its own standalone
     // canonical domain per the rebrand's explicit non-goal — see the
     // Horo Run family-alias row below.

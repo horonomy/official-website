@@ -81,7 +81,7 @@ export function renderPage(entries, resolve) {
       // experimental/beta/release_candidate/available — vs. the corporate
       // company-metadata lifecycle — available/beta/release_candidate/
       // coming_soon), and the same product can legitimately carry a
-      // different label in each (Agent Assembly is `beta` here). Reusing
+      // different label in each (a product's wording on the two axes may differ in principle). Reusing
       // the corporate pill's `title` attribute would make
       // scripts/check-product-claims.mjs validate this page's labels
       // against the WRONG vocabulary and redden CI on a later edit.
