@@ -12,14 +12,26 @@
 // entry; an incubating initiative has no registry entry).
 //
 // Usage: node scripts/check-registry-consistency.mjs [registry.ts] [catalog.ts]
-// Exit 0 = consistent. Exit 1 = drift.
+// Exit 0 = consistent. Exit 1 = drift. Exit 2 = the check itself cannot run
+// (a file is missing or neither registry can be parsed).
 
 import {readFileSync} from 'node:fs';
 
 const registryPath = process.argv[2] ?? new URL('../src/data/productRegistry.ts', import.meta.url);
 const catalogPath = process.argv[3] ?? new URL('../src/generated/company-metadata.ts', import.meta.url);
-const registrySource = readFileSync(registryPath, 'utf8');
-const catalogSource = readFileSync(catalogPath, 'utf8');
+function broken(message) {
+  console.error(`FAIL: ${message}; the check itself is broken.`);
+  process.exit(2);
+}
+
+let registrySource;
+let catalogSource;
+try {
+  registrySource = readFileSync(registryPath, 'utf8');
+  catalogSource = readFileSync(catalogPath, 'utf8');
+} catch (error) {
+  broken(`cannot read an input file (${error.code ?? error.message})`);
+}
 
 const key = (name) => name.toLowerCase().replace(/[-\s]+/g, ' ').trim();
 
@@ -40,7 +52,12 @@ function catalogEntries(source) {
   );
 }
 
-const registry = registryEntries(registrySource);
+let registry;
+try {
+  registry = registryEntries(registrySource);
+} catch (error) {
+  broken(error.message);
+}
 const catalog = catalogEntries(catalogSource);
 if (registry.length === 0 || catalog.length === 0) {
   console.error('FAIL: could not parse the registry or the catalog; the check itself is broken.');
