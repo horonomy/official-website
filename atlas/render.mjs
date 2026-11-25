@@ -8,10 +8,12 @@
 // the "no framework" decision.
 //
 // Every href in the output goes through resolveDestination — nothing is
-// hand-added — so a pending product renders with NO anchor at all (not a
-// disabled link, not a bare <a> without href): there is nothing focusable
-// that does nothing, and consequently nothing a click handler could ever
-// fire `product_card_click` for.
+// hand-added. A product whose destination is not live (pending: gated,
+// not yet public, or not on the allowlist) is NOT rendered at all: the
+// org's release-reconcile gate treats even naming a not-yet-public product
+// on a public page as premature exposure, and horonom.com's homepage
+// already filters the same way (HORO-688). Every card therefore has a real
+// anchor, and `product_card_click` can only fire for a live destination.
 //
 // Copy is deliberately plain and matches scripts/claim-gate-config.json's
 // banned-absolutes list (no "complete", "comprehensive", "universal",
@@ -61,11 +63,13 @@ export function renderConstellation(order) {
  * @returns {string}
  */
 export function renderPage(entries, resolve) {
-  const sorted = [...entries].sort((a, b) => a.order - b.order);
+  const sorted = [...entries]
+    .map((entry) => ({entry, dest: resolve(entry)}))
+    .filter(({dest}) => dest.state === 'live')
+    .sort((a, b) => a.entry.order - b.entry.order);
 
   const cards = sorted
-    .map((entry) => {
-      const dest = resolve(entry);
+    .map(({entry, dest}) => {
       const name = esc(entry.name);
       const category = esc(entry.category);
       const problem = esc(entry.problem);
@@ -83,19 +87,13 @@ export function renderPage(entries, resolve) {
       // against the WRONG vocabulary and redden CI on a later edit.
       const maturityLabel = esc(entry.maturity.replace('_', ' '));
 
-      // HORO-595: only a live card has a real destination to measure — a
-      // pending card (Eridanus) has no anchor at all (above), so it can
-      // never emit product_card_click; there is nothing to click.
-      const entryPoint =
-        dest.state === 'live'
-          ? (() => {
-              const href = /** @type {string} */ (dest.href);
-              const slug = esc(entry.slug ?? entry.id);
-              const status = esc(entry.maturity);
-              const destinationType = esc(destinationTypeFor(href));
-              return `<a class="hn-atlas-card__link" href="${esc(href)}" data-ga-event="product_card_click" data-product-slug="${slug}" data-product-status="${status}" data-destination-type="${destinationType}">Visit ${name}<span aria-hidden="true"> →</span></a>`;
-            })()
-          : `<span class="hn-atlas-card__pending">Not yet available.</span>`;
+      // HORO-595: every rendered card is live, so every card has a real
+      // destination to measure.
+      const href = /** @type {string} */ (dest.href);
+      const slug = esc(entry.slug ?? entry.id);
+      const status = esc(entry.maturity);
+      const destinationType = esc(destinationTypeFor(href));
+      const entryPoint = `<a class="hn-atlas-card__link" href="${esc(href)}" data-ga-event="product_card_click" data-product-slug="${slug}" data-product-status="${status}" data-destination-type="${destinationType}">Visit ${name}<span aria-hidden="true"> →</span></a>`;
 
       const constellation = renderConstellation(entry.order);
 
