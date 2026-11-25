@@ -44,14 +44,16 @@ test('constellation marks are deterministic and decorative', () => {
 });
 
 test('renders entries in ascending order regardless of input order', () => {
-  const html = renderPage(FIXTURE, resolve);
+  const allLive = (entry) => ({state: 'live', href: entry.canonicalUrl});
+  const html = renderPage(FIXTURE, allLive);
   const iLive = html.indexOf('Live One');
-  const iPending = html.indexOf('Pending One');
-  assert.ok(iPending < iLive, 'order:0 entry must render before order:1 entry');
+  const iFirst = html.indexOf('Pending One');
+  assert.ok(iFirst >= 0 && iFirst < iLive, 'order:0 entry must render before order:1 entry');
 });
 
 test('each card carries its registry identity and starts idle', () => {
-  const html = renderPage(FIXTURE, resolve);
+  const allLive = (entry) => ({state: 'live', href: entry.canonicalUrl});
+  const html = renderPage(FIXTURE, allLive);
   assert.match(html, /data-celestial-identity="Nullaris" data-atlas-state="idle"/);
   assert.match(html, /data-celestial-identity="Testara" data-atlas-state="idle"/);
   assert.equal((html.match(/hn-atlas-card__constellation/g) ?? []).length, 2);
@@ -73,13 +75,17 @@ test('a live product’s anchor carries HORO-595 analytics data attributes', () 
   assert.match(cardHtml, /data-destination-type="marketing"/);
 });
 
-test('a pending product gets no anchor at all — not a disabled link', () => {
+test('a pending product is not rendered at all — not named, not a disabled card', () => {
   const html = renderPage(FIXTURE, resolve);
-  const cardStart = html.indexOf('Pending One');
-  const cardEnd = html.indexOf('</li>', cardStart);
-  const cardHtml = html.slice(cardStart, cardEnd);
-  assert.doesNotMatch(cardHtml, /<a[\s>]/);
-  assert.match(cardHtml, /Not yet available\./);
+  assert.doesNotMatch(html, /Pending One/);
+  assert.doesNotMatch(html, /Not yet available/);
+  assert.doesNotMatch(html, /Nullaris/);
+  assert.match(html, /Live One/);
+});
+
+test('a page with only pending products renders an empty list, not a card', () => {
+  const html = renderPage([FIXTURE[1]], resolve);
+  assert.doesNotMatch(html, /hn-atlas-card"/);
 });
 
 test('user-supplied strings are escaped in the output', () => {

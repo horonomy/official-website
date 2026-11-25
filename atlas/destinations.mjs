@@ -3,7 +3,8 @@
 // An allowlist, not a denylist: a registry entry only gets a live link once
 // its canonical host is proven to actually resolve and is added here by a
 // reviewed change. A new/broken registry entry renders "pending" by
-// default rather than publishing a dead link.
+// default rather than publishing a dead link — and the Atlas renderer omits
+// every pending entry, so a not-yet-public product is never named on horo.run.
 //
 // Verified 2026-08-23, re-verified 2026-08-31, reconciled to the
 // horo.run -> horonom.com migration (HORO-566/572) 2026-09-06 (HORO-594) —
@@ -27,7 +28,8 @@
 //     claimed_lifecycle: not_yet_public — no website, no docs, no hosted
 //     service exists. Adding either host here would fabricate a public
 //     surface for a release-gated product; the Eridanus registry entry keeps
-//     canonicalUrl null and therefore renders "pending" until that changes.
+//     canonicalUrl null and therefore resolves "pending", which the Atlas
+//     omits entirely (HORO-2643) until that changes.
 //   - horonomy/{octans,circinus,ophiuchus,horologium} GitHub repos are
 //     PRIVATE, so githubUrl is not a usable fallback for any of them.
 //   - familyAliasUrl (e.g. agent-assembly.horo.run) must never be linked —
