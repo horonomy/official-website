@@ -27,7 +27,7 @@ const OUT_PATH = join(REPO_ROOT, 'src', 'generated', 'public-products.ts');
 
 const REGISTRY_SOURCE = {
   repo: 'horonomy/.github',
-  commit: 'a12d3845d4ea06120d26130a0e1364be2175b0b6',
+  commit: 'ad3a762cef1044ec518c35dc4f76acb970a50a38',
   path: 'metadata/products/',
 };
 
@@ -53,6 +53,11 @@ const SNAPSHOTS = [
     blob: '890823a7adb08dd257daddd7ec3282f117b5968e',
     source: {repo: 'horonomy/eltanin', commit: '6010df845725cd5a56a301197f96f233f80e2bdf', path: 'public-product.json'},
     product: {schema_version: 1, id: 'eltanin', name: 'Eltanin', public: true, maturity: 'experimental', canonical_url: 'https://eltanin.horonom.com', docs_url: 'https://eltanin.horonom.com/docs/', github_url: 'https://github.com/horonomy/eltanin', latest_published_tag: 'v0.2.0-preview'},
+  },
+  {
+    blob: 'a42fdb42b2e9309caf071c9c8e1d588f8ea99416',
+    source: {repo: 'horonomy/ophiuchus', commit: '7ab9e053078971f8a312adf6aa3b37da692799fe', path: 'public-product.json'},
+    product: {schema_version: 1, id: 'ophiuchus', name: 'Ophiuchus', public: true, maturity: 'experimental', canonical_url: 'https://ophiuchus.horonom.com', docs_url: 'https://ophiuchus.horonom.com/docs', github_url: null, latest_published_tag: 'v0.0.4'},
   },
 ];
 
