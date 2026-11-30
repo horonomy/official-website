@@ -27,7 +27,7 @@ const OUT_PATH = join(REPO_ROOT, 'src', 'generated', 'public-products.ts');
 
 const REGISTRY_SOURCE = {
   repo: 'horonomy/.github',
-  commit: 'ad3a762cef1044ec518c35dc4f76acb970a50a38',
+  commit: '4131cef1b1322caa51362afe3efbad7ed84f5996',
   path: 'metadata/products/',
 };
 
@@ -58,6 +58,11 @@ const SNAPSHOTS = [
     blob: 'a42fdb42b2e9309caf071c9c8e1d588f8ea99416',
     source: {repo: 'horonomy/ophiuchus', commit: '7ab9e053078971f8a312adf6aa3b37da692799fe', path: 'public-product.json'},
     product: {schema_version: 1, id: 'ophiuchus', name: 'Ophiuchus', public: true, maturity: 'experimental', canonical_url: 'https://ophiuchus.horonom.com', docs_url: 'https://ophiuchus.horonom.com/docs', github_url: null, latest_published_tag: 'v0.0.4'},
+  },
+  {
+    blob: '0aff9fe85d61d25e2d21d3ee38eb09a315e01f49',
+    source: {repo: 'horonomy/circinus', commit: '126503ec6460f86adbdc583c15bd003f1ad43de5', path: 'public-product.json'},
+    product: {schema_version: 1, id: 'circinus', name: 'Circinus', public: true, maturity: 'experimental', canonical_url: 'https://circinus.horonom.com', docs_url: 'https://circinus.horonom.com/docs', github_url: null, latest_published_tag: 'v0.0.3'},
   },
 ];
 
