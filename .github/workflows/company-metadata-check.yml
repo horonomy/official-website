@@ -11,6 +11,10 @@ on:
     paths:
       - "src/generated/company-metadata.ts"
       - "scripts/generate-company-metadata.mjs"
+      - "scripts/generate-public-products.mjs"
+      - "scripts/check-public-products.mjs"
+      - "src/generated/public-products.ts"
+      - "src/data/productRegistry.ts"
       - "docusaurus.config.ts"
       - ".github/workflows/company-metadata-check.yml"
   push:
@@ -40,3 +44,8 @@ jobs:
 
       - name: Audit generated company metadata against the pinned registry
         run: node scripts/generate-company-metadata.mjs --check
+
+      # HORO-2648: product-owned public identity snapshots (pinned from horonomy/.github)
+      # must be current and agree with the Product Registry.
+      - name: Audit the Product Registry against the pinned product snapshots
+        run: node scripts/generate-public-products.mjs --check && node scripts/check-public-products.mjs
