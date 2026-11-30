@@ -29,7 +29,7 @@ function changed(source, from, to) {
 test('passes on the current registry and pinned snapshots', async () => {
   const result = await run(registrySource, snapshotSource);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /5 pinned product snapshots/);
+  assert.match(result.stdout, /6 pinned product snapshots/);
 });
 
 test('catches a registry docs URL that drifted from the snapshot', async () => {
