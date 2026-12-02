@@ -13,7 +13,7 @@ on:
       - "scripts/generate-company-metadata.mjs"
       - "scripts/generate-public-products.mjs"
       - "scripts/check-public-products.mjs"
-      - "src/generated/public-products.ts"
+      - "src/generated/public-products.mjs"
       - "src/data/productRegistry.ts"
       - "docusaurus.config.ts"
       - ".github/workflows/company-metadata-check.yml"
