@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Product Registry vs product-owned snapshots (HORO-2648). For every product
 // that publishes a pinned public-product.json snapshot
-// (src/generated/public-products.ts, projected from horonomy/.github), the
+// (src/generated/public-products.mjs, projected from horonomy/.github), the
 // Product Registry entry (src/data/productRegistry.ts) must carry the same
 // name, maturity, canonical URL, docs URL (a trailing slash is not a
 // difference) and GitHub URL. A snapshot with no registry entry, or a
 // registry entry that disagrees, fails.
 //
-// Usage: node scripts/check-public-products.mjs [registry.ts] [public-products.ts]
+// Usage: node scripts/check-public-products.mjs [registry.ts] [public-products.mjs]
 // Exit 0 consistent, 1 drift, 2 the check cannot run.
 
 import {readFileSync} from 'node:fs';
