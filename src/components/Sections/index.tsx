@@ -109,7 +109,7 @@ function Lore(): React.ReactElement {
  * the direction note.
  *
  * Filtered to `resolveDestination(...).state === 'live'` (HORO-688) — a
- * release-gated registry entry (e.g. Eridanus, `not_yet_public`) must not
+ * release-gated registry entry (`not_yet_public`) must not
  * be named here even without a link: the org's own release-reconcile gate
  * (`scripts/public_release_reconcile.py` in horonomy/.github) treats any
  * mention of a not-yet-public product on horonom.com as premature exposure,

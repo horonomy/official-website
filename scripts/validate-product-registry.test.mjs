@@ -12,19 +12,40 @@ async function runWith(mutator) {
   return withStagedRegistry({data: mutator(dataSource)}, ({dataPath}) => spawnSync(process.execPath, [validator, dataPath], {encoding: 'utf8'}));
 }
 
+// A synthetic gated entry (null canonical URL), inserted ahead of the last one.
+const gated = (overrides = {}) => `  {
+    id: 'gated-fixture',
+    name: 'Gated Fixture Product',
+    slug: 'gated-fixture',
+    category: 'Fixture',
+    problem: 'A synthetic gated product.',
+    maturity: 'experimental',
+    canonicalUrl: null,
+    familyAliasUrl: null,
+    docsUrl: null,
+    appUrl: null,
+    apiUrl: null,
+    githubUrl: null,
+    celestialIdentity: 'Fixture',
+    relationship: 'Standalone.',
+    legacyAliases: [],
+    order: 99,
+    ...${JSON.stringify(overrides)},
+  },
+`;
+test('accepts a gated entry with no public surface', async () => {
+  const result = await runWith((source) => source.replace("const REGISTRY_BASE = /** @type {const} */ ([\n", `const REGISTRY_BASE = /** @type {const} */ ([\n${gated()}`));
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test('rejects a released beta entry without a canonical identity', async () => {
-  const result = await runWith((source) => source
-    .replace("maturity: 'experimental',\n    // Intentionally NOT public", "maturity: 'beta',\n    // Intentionally NOT public")
-  );
+  const result = await runWith((source) => source.replace("const REGISTRY_BASE = /** @type {const} */ ([\n", `const REGISTRY_BASE = /** @type {const} */ ([\n${gated({maturity: 'beta'})}`));
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /null canonicalUrl is only valid/);
 });
 
 test('rejects a gated null identity with secondary public surfaces', async () => {
-  const result = await runWith((source) => source.replace(
-    "canonicalUrl: null,\n    familyAliasUrl: null,\n    docsUrl: null,",
-    "canonicalUrl: null,\n    familyAliasUrl: 'https://eridanus.horo.run',\n    docsUrl: null,",
-  ));
+  const result = await runWith((source) => source.replace("const REGISTRY_BASE = /** @type {const} */ ([\n", `const REGISTRY_BASE = /** @type {const} */ ([\n${gated({familyAliasUrl: 'https://gated.example.com'})}`));
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /must not expose familyAliasUrl/);
 });

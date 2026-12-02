@@ -21,19 +21,21 @@ test('retired legacy horo.run marketing hosts never re-enter the allowlist', () 
   }
 });
 
-// Regression guard (HORO-594): Eridanus is intentionally not public —
-// horonomy/.github's metadata/release-evidence/eridanus.yaml records
-// claimed_lifecycle: not_yet_public (no website, no docs, no hosted
-// service). Adding either host here would fabricate a live public surface
-// for a release-gated product merely to make the Atlas look complete.
-const ERIDANUS_HOSTS = ['eridanus.horo.run', 'eridanus.horonom.com'];
+// Allowlist guard (HORO-594, HORO-2856): the live host set is exactly the hosts
+// of the products the company has decided to show. A host for a release-gated
+// product would fabricate a public surface, so adding one must be a reviewed
+// publication decision that changes this list in the same change.
+const EXPECTED_LIVE_HOSTS = [
+  'agent-assembly.com',
+  'circinus.horonom.com',
+  'eltanin.horonom.com',
+  'fornax.horonom.com',
+  'horologium.horonom.com',
+  'libra.horonom.com',
+  'octans.horonom.com',
+  'ophiuchus.horonom.com',
+];
 
-test('Eridanus stays off the allowlist while release-gated', () => {
-  for (const host of ERIDANUS_HOSTS) {
-    assert.equal(
-      LIVE_HOSTS.has(host),
-      false,
-      `${host} must stay off LIVE_HOSTS while Eridanus's release-evidence claims not_yet_public`,
-    );
-  }
+test('the live host allowlist is exactly the listed products', () => {
+  assert.deepEqual([...LIVE_HOSTS].sort(), EXPECTED_LIVE_HOSTS);
 });
