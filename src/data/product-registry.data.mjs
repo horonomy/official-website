@@ -11,12 +11,14 @@
  * See productRegistry.ts for the ownership rules and how to add a product.
  */
 
+import {PUBLIC_PRODUCTS} from '../generated/public-products.mjs';
+
 /** Controlled maturity vocabulary. Never imply GA ("available") for a
  * product still validating/experimenting — see HORO-284's content
  * constraints and `check-product-claims.mjs`'s banned-absolutes gate. */
 export const PRODUCT_MATURITIES = /** @type {const} */ (['experimental', 'beta', 'release_candidate', 'available']);
 
-export const PRODUCT_ENTRIES = /** @type {const} */ ([
+const REGISTRY_BASE = /** @type {const} */ ([
   {
     id: 'ai-agent-assembly',
     name: 'AI Agent Assembly',
@@ -48,19 +50,12 @@ export const PRODUCT_ENTRIES = /** @type {const} */ ([
   },
   {
     id: 'octans',
-    name: 'Octans',
     slug: 'octans',
     category: 'Change safety',
     problem: 'Examines supported OpenAPI contract changes and proposes repairs for human review; an experimental static-analysis prototype.',
-    maturity: 'experimental',
-    canonicalUrl: 'https://octans.horonom.com',
     familyAliasUrl: null,
-    docsUrl: 'https://octans.horonom.com/docs/',
     appUrl: null,
     apiUrl: null,
-    // horonomy/octans is a private, unsupported experiment — no
-    // public-visitable link to show.
-    githubUrl: null,
     celestialIdentity: 'Octans',
     relationship: 'Standalone — usable without any other Horonom product.',
     legacyAliases: ['https://octans.horo.run'],
@@ -68,22 +63,17 @@ export const PRODUCT_ENTRIES = /** @type {const} */ ([
   },
   {
     id: 'circinus',
-    name: 'Circinus',
     slug: 'circinus',
-    category: 'Provenance & authority',
-    problem: 'Establishes who or what is authorized to take a sensitive action, and proves it after the fact.',
-    maturity: 'experimental',
+    // Comments carried over from the fields now owned by the pinned product snapshot
+    // (name, maturity, canonicalUrl, docsUrl, githubUrl):
     // Migrated HORO-566/569: canonical marketing moved from
     // circinus.horo.run to circinus.horonom.com, verified live 2026-09-06.
     // The old host now issues a real 301 redirect here (see legacyAliases).
-    canonicalUrl: 'https://circinus.horonom.com',
+    category: 'Provenance & authority',
+    problem: 'Establishes who or what is authorized to take a sensitive action, and proves it after the fact.',
     familyAliasUrl: null,
-    docsUrl: 'https://circinus.horonom.com/docs',
     appUrl: null,
     apiUrl: 'https://api.circinus.horo.run',
-    // horonomy/circinus is a private repo (Alpha-stage experiment) — no
-    // public-visitable link to show.
-    githubUrl: null,
     celestialIdentity: 'Circinus',
     relationship: 'Standalone — usable without any other Horonom product.',
     legacyAliases: ['https://circinus.horo.run'],
@@ -91,22 +81,17 @@ export const PRODUCT_ENTRIES = /** @type {const} */ ([
   },
   {
     id: 'ophiuchus',
-    name: 'Ophiuchus',
     slug: 'ophiuchus',
-    category: 'Context continuity',
-    problem: 'Carries context across machine, tool, and user boundaries so it is not re-derived or lost at each hop.',
-    maturity: 'experimental',
+    // Comments carried over from the fields now owned by the pinned product snapshot
+    // (name, maturity, canonicalUrl, docsUrl, githubUrl):
     // Migrated HORO-566/568: canonical marketing moved from
     // ophiuchus.horo.run to ophiuchus.horonom.com, verified live 2026-09-06.
     // The old host now issues a real 301 redirect here (see legacyAliases).
-    canonicalUrl: 'https://ophiuchus.horonom.com',
+    category: 'Context continuity',
+    problem: 'Carries context across machine, tool, and user boundaries so it is not re-derived or lost at each hop.',
     familyAliasUrl: null,
-    docsUrl: 'https://ophiuchus.horonom.com/docs',
     appUrl: null,
     apiUrl: null,
-    // horonomy/ophiuchus is a private repo (Alpha-stage experiment) — no
-    // public-visitable link to show.
-    githubUrl: null,
     celestialIdentity: 'Ophiuchus',
     relationship: 'Standalone — usable without any other Horonom product.',
     legacyAliases: ['https://ophiuchus.horo.run'],
@@ -114,11 +99,9 @@ export const PRODUCT_ENTRIES = /** @type {const} */ ([
   },
   {
     id: 'fornax',
-    name: 'Fornax',
     slug: 'fornax',
-    category: 'Agent integrity',
-    problem: 'Verifies real evidence for what an AI agent claims it did.',
-    maturity: 'experimental',
+    // Comments carried over from the fields now owned by the pinned product snapshot
+    // (name, maturity, canonicalUrl, docsUrl, githubUrl):
     // Migrated HORO-566/FORNX-328: canonical marketing is fornax.horonom.com
     // (verified live 2026-09-06).
     //
@@ -128,17 +111,16 @@ export const PRODUCT_ENTRIES = /** @type {const} */ ([
     // the live Fornax SaaS/dashboard frontend (served by fornax-cloud's own
     // Worker), superseding the redirect. It is therefore the product's real
     // appUrl, not a legacyAlias to redirect away from.
-    canonicalUrl: 'https://fornax.horonom.com',
+    // Public OSS product repository; the marketing site remains a separate
+    // presentation repository and is not substituted here.
+    category: 'Agent integrity',
+    problem: 'Verifies real evidence for what an AI agent claims it did.',
     familyAliasUrl: null,
-    docsUrl: 'https://docs.fornax.horonom.com',
     appUrl: 'https://fornax.horo.run',
     // Documented, live API surface (e.g. /v1/devices/register) at the same
     // host as appUrl, not a separate domain — see docs.fornax.horonom.com's
     // own quick-start.
     apiUrl: 'https://fornax.horo.run/v1',
-    // Public OSS product repository; the marketing site remains a separate
-    // presentation repository and is not substituted here.
-    githubUrl: 'https://github.com/horonomy/fornax-core',
     celestialIdentity: 'Fornax',
     relationship: 'Standalone — usable without any other Horonom product.',
     legacyAliases: [],
@@ -200,23 +182,20 @@ export const PRODUCT_ENTRIES = /** @type {const} */ ([
   },
   {
     id: 'libra',
-    name: 'Libra Governor',
     slug: 'libra',
-    category: 'Agentic work governance',
-    problem: 'Estimates the cost and time of an agentic task before admitting it, then tracks actual spend against that estimate.',
-    tagline: 'Never start work you are unlikely to afford to finish.',
-    maturity: 'experimental',
+    // Comments carried over from the fields now owned by the pinned product snapshot
+    // (name, maturity, canonicalUrl, docsUrl, githubUrl):
     // HORO-1701: published as Developer Preview per founder approval
     // (HORO-1695 comment 26198/26199) — local-first only, no hosted
     // runtime/SaaS/account. Verified live 2026-10-09.
-    canonicalUrl: 'https://libra.horonom.com',
+    category: 'Agentic work governance',
+    problem: 'Estimates the cost and time of an agentic task before admitting it, then tracks actual spend against that estimate.',
+    tagline: 'Never start work you are unlikely to afford to finish.',
     familyAliasUrl: null,
-    docsUrl: 'https://libra.horonom.com/docs',
     // Local-first by design — no hosted control plane in this Developer
     // Preview. Do not add one here merely because ProductEntry has the field.
     appUrl: null,
     apiUrl: null,
-    githubUrl: 'https://github.com/horonomy/libra-governor',
     celestialIdentity: 'Libra',
     relationship: 'Standalone — runs alongside Claude Code/Codex, not a dependency of any other Horonom product.',
     legacyAliases: [],
@@ -224,26 +203,71 @@ export const PRODUCT_ENTRIES = /** @type {const} */ ([
   },
   {
     id: 'eltanin',
-    name: 'Eltanin',
     slug: 'eltanin',
-    category: 'Compute authorization',
-    problem: 'Authorizes protected local compute with a scoped, expiring lease and explicit platform evidence, instead of ambient trust.',
-    maturity: 'experimental',
+    // Comments carried over from the fields now owned by the pinned product snapshot
+    // (name, maturity, canonicalUrl, docsUrl, githubUrl):
     // HORO-1702: published as Experimental MVP per founder approval
     // (HORO-1695 comment 26198/26199). No site analytics (the product's own
     // footer states this explicitly) — not a gap, a deliberate choice.
     // Linux/NVIDIA device-level enforcement evidence (E3) is still pending;
     // do not promote maturity past 'experimental' until that gate closes.
     // Verified live 2026-10-09.
-    canonicalUrl: 'https://eltanin.horonom.com',
+    category: 'Compute authorization',
+    problem: 'Authorizes protected local compute with a scoped, expiring lease and explicit platform evidence, instead of ambient trust.',
     familyAliasUrl: null,
-    docsUrl: 'https://eltanin.horonom.com/docs',
     appUrl: null,
     apiUrl: null,
-    githubUrl: 'https://github.com/horonomy/eltanin',
     celestialIdentity: 'Eltanin',
     relationship: 'Standalone — usable without any other Horonom product.',
     legacyAliases: [],
     order: 8,
   },
 ]);
+
+/** Registry id -> pinned snapshot id, where they differ. */
+const SNAPSHOT_ID = {libra: 'libra-governor'};
+
+/** Fields a pinned product snapshot owns (ADR-0016): the website keeps no copy. */
+const SNAPSHOT_OWNED = /** @type {const} */ (['name', 'maturity', 'canonicalUrl', 'docsUrl', 'githubUrl']);
+
+/**
+ * Fill the snapshot-owned fields of every snapshot-backed entry from the pinned
+ * product snapshots (src/generated/public-products.mjs). Presentation (category,
+ * problem, tagline, celestial identity, relationship, order), slug, aliases and
+ * which products are listed stay hand-kept. An entry with no snapshot passes
+ * through unchanged; ai-agent-assembly (its own org's registry) and horologium
+ * (no public-product.json yet) are the hand-kept ones.
+ *
+ * Fails closed: a hand-set owned field on a snapshot-backed entry is a second
+ * copy that can drift, so it throws at import time rather than being overridden.
+ *
+ * @param {ReadonlyArray<Partial<import('./productRegistry.ts').ProductEntry> & {id: string}>} base
+ * @param {ReadonlyArray<import('../generated/public-products.mjs').PublicProduct>} snapshots
+ * @returns {readonly import('./productRegistry.ts').ProductEntry[]}
+ */
+export function composeEntries(base, snapshots) {
+  const byId = new Map(snapshots.map((p) => [p.id, p]));
+  const used = new Set();
+  const composed = base.map((entry) => {
+    const snapshot = byId.get(SNAPSHOT_ID[/** @type {keyof typeof SNAPSHOT_ID} */ (entry.id)] ?? entry.id);
+    if (!snapshot) return entry;
+    const handSet = SNAPSHOT_OWNED.filter((key) => key in entry);
+    if (handSet.length > 0) {
+      throw new Error(`${entry.id}: ${handSet.join(', ')} come from the pinned product snapshot and must not be set in the registry`);
+    }
+    used.add(snapshot.id);
+    return {
+      ...entry,
+      name: snapshot.name,
+      maturity: snapshot.maturity,
+      canonicalUrl: snapshot.canonical_url,
+      docsUrl: snapshot.docs_url,
+      githubUrl: snapshot.github_url,
+    };
+  });
+  const unused = snapshots.filter((p) => !used.has(p.id)).map((p) => p.id);
+  if (unused.length > 0) throw new Error(`pinned snapshot(s) with no registry entry: ${unused.join(', ')}`);
+  return /** @type {readonly import('./productRegistry.ts').ProductEntry[]} */ (composed);
+}
+
+export const PRODUCT_ENTRIES = composeEntries(REGISTRY_BASE, PUBLIC_PRODUCTS);

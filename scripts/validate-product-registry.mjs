@@ -67,6 +67,14 @@ for (const entry of entries) {
   if (!name) errors.push(`${label}: missing name`);
   if (!slug) errors.push(`${label}: missing slug`);
   if (!problem) errors.push(`${label}: missing problem`);
+  // The registry type is a cast over the composed entries (HORO-2855), so the
+  // presentation fields the type used to guarantee are checked here instead.
+  for (const field of ['category', 'celestialIdentity', 'relationship']) {
+    if (typeof entry[field] !== 'string' || entry[field].trim() === '') errors.push(`${label}: missing ${field}`);
+  }
+  if (!Array.isArray(entry.legacyAliases) || entry.legacyAliases.some((a) => typeof a !== 'string')) {
+    errors.push(`${label}: legacyAliases must be an array of strings`);
+  }
   if (!maturity || !MATURITY_VALUES.has(maturity)) {
     errors.push(`${label}: maturity "${maturity}" is not in the controlled vocabulary (${[...MATURITY_VALUES].join(', ')})`);
   }
