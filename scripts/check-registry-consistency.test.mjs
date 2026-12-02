@@ -1,23 +1,23 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {readFile, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {changed, dataSource, snapshotSource, withStagedRegistry} from './registry-fixture.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const script = join(root, 'scripts', 'check-registry-consistency.mjs');
-const registrySource = await readFile(join(root, 'src', 'data', 'product-registry.data.mjs'), 'utf8');
+const registrySource = dataSource;
 const catalogSource = await readFile(join(root, 'src', 'generated', 'company-metadata.ts'), 'utf8');
 
-async function run(registry, catalog) {
-  const dir = await mkdtemp(join(tmpdir(), 'registry-consistency-'));
-  await writeFile(join(dir, 'registry.data.mjs'), registry);
-  await writeFile(join(dir, 'catalog.ts'), catalog);
-  const result = spawnSync(process.execPath, [script, join(dir, 'registry.data.mjs'), join(dir, 'catalog.ts')], {encoding: 'utf8'});
-  await rm(dir, {recursive: true, force: true});
-  return result;
+// `snapshots` replaces the pinned snapshot module the staged registry is composed from.
+async function run(registry, catalog, snapshots = snapshotSource) {
+  return withStagedRegistry({data: registry, snapshots}, async ({dir, dataPath}) => {
+    await writeFile(join(dir, 'catalog.ts'), catalog);
+    return spawnSync(process.execPath, [script, dataPath, join(dir, 'catalog.ts')], {encoding: 'utf8'});
+  });
 }
 
 test('passes on the current registry and catalog', async () => {
@@ -33,10 +33,9 @@ test('catches a stale maturity label (the AI Agent Assembly Beta case)', async (
   assert.match(result.stderr, /AI Agent Assembly: registry maturity "beta" expects catalog lifecycle "beta"/);
 });
 
-test('catches a stale canonical URL', async () => {
-  const stale = registrySource.replace("canonicalUrl: 'https://libra.horonom.com'", "canonicalUrl: 'https://libra.horo.run'");
-  assert.notEqual(stale, registrySource);
-  const result = await run(stale, catalogSource);
+test('catches a stale canonical URL (a pin that disagrees with the catalog)', async () => {
+  const moved = changed(snapshotSource, '"canonical_url":"https://libra.horonom.com"', '"canonical_url":"https://libra.horo.run"');
+  const result = await run(registrySource, catalogSource, moved);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Libra Governor: registry canonicalUrl/);
 });

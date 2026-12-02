@@ -5,78 +5,87 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {changed, dataSource, snapshotSource, withStagedRegistry} from './registry-fixture.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const script = join(root, 'scripts', 'check-public-products.mjs');
-const registrySource = await readFile(join(root, 'src', 'data', 'product-registry.data.mjs'), 'utf8');
-const snapshotSource = await readFile(join(root, 'src', 'generated', 'public-products.mjs'), 'utf8');
 
-async function run(registry, snapshots) {
-  const dir = await mkdtemp(join(tmpdir(), 'public-products-'));
-  await writeFile(join(dir, 'registry.data.mjs'), registry);
-  await writeFile(join(dir, 'snapshots.mjs'), snapshots);
-  const result = spawnSync(process.execPath, [script, join(dir, 'registry.data.mjs'), join(dir, 'snapshots.mjs')], {encoding: 'utf8'});
-  await rm(dir, {recursive: true, force: true});
-  return result;
-}
-
-function changed(source, from, to) {
-  const next = source.replace(from, to);
-  assert.notEqual(next, source, `fixture did not contain ${from}`);
-  return next;
+// The registry is composed from the snapshot module it sits next to, so the check
+// compares that registry against the snapshots it is *given*. `checkedSnapshots`
+// stands in for a pin that moved without the registry noticing.
+async function run({data = dataSource, composedFrom = snapshotSource, checkedSnapshots = composedFrom} = {}) {
+  return withStagedRegistry({data, snapshots: composedFrom}, async ({dir, dataPath}) => {
+    const checkedPath = join(dir, 'checked-snapshots.mjs');
+    await writeFile(checkedPath, checkedSnapshots);
+    return spawnSync(process.execPath, [script, dataPath, checkedPath], {encoding: 'utf8'});
+  });
 }
 
 test('passes on the current registry and pinned snapshots', async () => {
-  const result = await run(registrySource, snapshotSource);
+  const result = await run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /6 pinned product snapshots/);
 });
 
-test('catches a registry docs URL that drifted from the snapshot', async () => {
-  const stale = changed(registrySource, "docsUrl: 'https://libra.horonom.com/docs',", "docsUrl: 'https://libra.horonom.com/guide',");
-  const result = await run(stale, snapshotSource);
+test('a pin that moved without the registry is caught (docs URL)', async () => {
+  const moved = changed(snapshotSource, '"docs_url":"https://libra.horonom.com/docs/"', '"docs_url":"https://libra.horonom.com/guide"');
+  const result = await run({checkedSnapshots: moved});
   assert.equal(result.status, 1);
   assert.match(result.stderr, /libra-governor: registry docsUrl/);
 });
 
 test('a trailing slash is not a difference', async () => {
-  const slashed = changed(registrySource, "docsUrl: 'https://eltanin.horonom.com/docs',", "docsUrl: 'https://eltanin.horonom.com/docs/',");
-  const result = await run(slashed, snapshotSource);
+  const slashed = changed(snapshotSource, '"docs_url":"https://eltanin.horonom.com/docs/"', '"docs_url":"https://eltanin.horonom.com/docs"');
+  const result = await run({checkedSnapshots: slashed});
   assert.equal(result.status, 0, result.stderr);
 });
 
 test('catches a snapshot whose maturity moved but the registry did not', async () => {
   const moved = changed(snapshotSource, '"id":"eltanin","name":"Eltanin","maturity":"experimental"', '"id":"eltanin","name":"Eltanin","maturity":"beta"');
-  const result = await run(registrySource, moved);
+  const result = await run({checkedSnapshots: moved});
   assert.equal(result.status, 1);
   assert.match(result.stderr, /eltanin: registry maturity "experimental" differs from snapshot maturity "beta"/);
 });
 
-test('catches a registry name that differs from the product-owned name', async () => {
-  const renamed = changed(registrySource, "name: 'Libra Governor',", "name: 'Libra',");
-  const result = await run(renamed, snapshotSource);
+test('catches a product-owned name that moved (Libra Governor)', async () => {
+  const renamed = changed(snapshotSource, '"name":"Libra Governor"', '"name":"Libra"');
+  const result = await run({checkedSnapshots: renamed});
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /registry name "Libra"/);
+  assert.match(result.stderr, /libra-governor: registry name "Libra Governor" differs from snapshot name "Libra"/);
 });
 
 test('catches a snapshot with no registry entry', async () => {
   const orphan = changed(snapshotSource, '"id":"octans"', '"id":"nova"');
-  const result = await run(registrySource, orphan);
+  const result = await run({checkedSnapshots: orphan});
   assert.equal(result.status, 1);
   assert.match(result.stderr, /nova: pinned snapshot has no Product Registry entry/);
 });
 
-test('catches a registry GitHub link that differs from the snapshot (Fornax)', async () => {
-  const dropped = changed(registrySource, "githubUrl: 'https://github.com/horonomy/fornax-core',", 'githubUrl: null,');
-  const result = await run(dropped, snapshotSource);
+test('catches a GitHub link that moved in the snapshot (Fornax)', async () => {
+  const dropped = changed(snapshotSource, '"github_url":"https://github.com/horonomy/fornax-core"', '"github_url":null');
+  const result = await run({checkedSnapshots: dropped});
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /fornax: registry githubUrl "null" differs from snapshot github_url/);
+  assert.match(result.stderr, /fornax: registry githubUrl "https:\/\/github.com\/horonomy\/fornax-core" differs from snapshot github_url "null"/);
+});
+
+test('the registry cannot hand-set a snapshot-owned field (the module refuses to load)', async () => {
+  const handSet = changed(dataSource, "    id: 'octans',\n", "    id: 'octans',\n    docsUrl: 'https://octans.example.com/docs',\n");
+  const result = await run({data: handSet});
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /octans: docsUrl come from the pinned product snapshot/);
+});
+
+test('a pinned snapshot with no registry entry stops the registry from loading', async () => {
+  const extra = changed(snapshotSource, '  {"id":"octans"', '  {"id":"zeta","name":"Zeta","maturity":"experimental","canonical_url":"https://zeta.example.com","docs_url":"https://zeta.example.com/docs","github_url":null},\n  {"id":"octans"');
+  const result = await run({composedFrom: extra});
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /pinned snapshot\(s\) with no registry entry: zeta/);
 });
 
 test('exits 2 when an input cannot be read or parsed', async () => {
-  const missing = spawnSync(process.execPath, [script, '/nonexistent/registry.ts', '/nonexistent/snapshots.ts'], {encoding: 'utf8'});
+  const missing = spawnSync(process.execPath, [script, '/nonexistent/registry.mjs', '/nonexistent/snapshots.mjs'], {encoding: 'utf8'});
   assert.equal(missing.status, 2);
-  const empty = await run(registrySource, 'export const PUBLIC_PRODUCTS = [];');
+  const empty = await run({checkedSnapshots: 'export const PUBLIC_PRODUCTS = [];'});
   assert.equal(empty.status, 2);
 });
 
