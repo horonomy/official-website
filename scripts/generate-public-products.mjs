@@ -27,7 +27,7 @@ const OUT_PATH = join(REPO_ROOT, 'src', 'generated', 'public-products.ts');
 
 const REGISTRY_SOURCE = {
   repo: 'horonomy/.github',
-  commit: '4131cef1b1322caa51362afe3efbad7ed84f5996',
+  commit: '927d92f8a266485a97c2128f5f665cd7dbabac00',
   path: 'metadata/products/',
 };
 
@@ -40,9 +40,9 @@ const SNAPSHOTS = [
     product: {schema_version: 1, id: 'octans', name: 'Octans', public: true, maturity: 'experimental', canonical_url: 'https://octans.horonom.com', docs_url: 'https://octans.horonom.com/docs/', github_url: null, latest_published_tag: null},
   },
   {
-    blob: '687faec97dad51a361fe638c1fc51b49194e9295',
-    source: {repo: 'horonomy/fornax-core', commit: '60ba1b4296690f39422184d52fd08a5885a16ce2', path: 'public-product.json'},
-    product: {schema_version: 1, id: 'fornax', name: 'Fornax', public: true, maturity: 'experimental', canonical_url: 'https://fornax.horonom.com', docs_url: 'https://docs.fornax.horonom.com', github_url: null, latest_published_tag: 'v0.0.8'},
+    blob: 'abecebb98c63e3e880ce1a333954a1fd07a6ab02',
+    source: {repo: 'horonomy/fornax-core', commit: 'f3088cc9549bea64232ac258a3c22433ad2b9f1f', path: 'public-product.json'},
+    product: {schema_version: 1, id: 'fornax', name: 'Fornax', public: true, maturity: 'experimental', canonical_url: 'https://fornax.horonom.com', docs_url: 'https://docs.fornax.horonom.com', github_url: 'https://github.com/horonomy/fornax-core', latest_published_tag: 'v0.0.8'},
   },
   {
     blob: 'd5ccdd27b633eb32de037cb94acf32d77d9be9f0',
