@@ -17,6 +17,6 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["./**/*.mjs", "./**/*.mts", "../src/data/productRegistry.ts", "../src/data/product-registry.data.mjs"],
+  "include": ["./**/*.mjs", "./**/*.mts", "../src/data/productRegistry.ts", "../src/data/product-registry.data.mjs", "../src/generated/public-products.mjs"],
   "exclude": ["dist", "test"]
 }
