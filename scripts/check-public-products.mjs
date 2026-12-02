@@ -11,9 +11,10 @@
 // Exit 0 consistent, 1 drift, 2 the check cannot run.
 
 import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 
 const registryPath = process.argv[2] ?? new URL('../src/data/productRegistry.ts', import.meta.url);
-const snapshotsPath = process.argv[3] ?? new URL('../src/generated/public-products.ts', import.meta.url);
+const snapshotsPath = process.argv[3] ?? new URL('../src/generated/public-products.mjs', import.meta.url);
 
 // registry id -> snapshot id, where they differ.
 const SNAPSHOT_ID = {libra: 'libra-governor'};
@@ -27,7 +28,7 @@ let registrySource;
 let snapshotSource;
 try {
   registrySource = readFileSync(registryPath, 'utf8');
-  snapshotSource = readFileSync(snapshotsPath, 'utf8');
+  snapshotSource = (await import(snapshotsPath instanceof URL ? snapshotsPath.href : pathToFileURL(snapshotsPath).href)).PUBLIC_PRODUCTS;
 } catch (error) {
   broken(`cannot read an input file (${error.code ?? error.message})`);
 }
@@ -50,15 +51,11 @@ function registryEntries(source) {
   }));
 }
 
-function snapshotEntries(source) {
-  return [...source.matchAll(/^ {2}(\{"blob".*\}),$/gm)].map((m) => JSON.parse(m[1]).product);
-}
-
 let registry;
 let snapshots;
 try {
   registry = registryEntries(registrySource);
-  snapshots = snapshotEntries(snapshotSource);
+  snapshots = snapshotSource;
 } catch (error) {
   broken(error.message);
 }
