@@ -66,18 +66,11 @@ test('catches a snapshot with no registry entry', async () => {
   assert.match(result.stderr, /nova: pinned snapshot has no Product Registry entry/);
 });
 
-test('Fornax keeps its recorded repository link while its snapshot has none', async () => {
+test('catches a registry GitHub link that differs from the snapshot (Fornax)', async () => {
   const dropped = changed(registrySource, "githubUrl: 'https://github.com/horonomy/fornax-core',", 'githubUrl: null,');
   const result = await run(dropped, snapshotSource);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /fornax: registry githubUrl "null" differs from the recorded listing override/);
-});
-
-test('the Fornax override is rejected once the snapshot carries a GitHub URL', async () => {
-  const linked = changed(snapshotSource, '"id":"fornax","name":"Fornax","public":true,"maturity":"experimental","canonical_url":"https://fornax.horonom.com","docs_url":"https://docs.fornax.horonom.com","github_url":null', '"id":"fornax","name":"Fornax","public":true,"maturity":"experimental","canonical_url":"https://fornax.horonom.com","docs_url":"https://docs.fornax.horonom.com","github_url":"https://github.com/horonomy/fornax-core"');
-  const result = await run(registrySource, linked);
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /listing override for githubUrl is stale/);
+  assert.match(result.stderr, /fornax: registry githubUrl "null" differs from snapshot github_url/);
 });
 
 test('exits 2 when an input cannot be read or parsed', async () => {

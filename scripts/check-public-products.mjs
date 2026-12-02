@@ -7,11 +7,6 @@
 // difference) and GitHub URL. A snapshot with no registry entry, or a
 // registry entry that disagrees, fails.
 //
-// KNOWN_LISTING_OVERRIDES records a deliberate difference awaiting an owner
-// decision. Fornax's snapshot has github_url null while the registry (and the
-// org profile) link horonomy/fornax-core; the override preserves the existing
-// listing and is rejected once the snapshot itself carries a GitHub URL.
-//
 // Usage: node scripts/check-public-products.mjs [registry.ts] [public-products.ts]
 // Exit 0 consistent, 1 drift, 2 the check cannot run.
 
@@ -22,7 +17,6 @@ const snapshotsPath = process.argv[3] ?? new URL('../src/generated/public-produc
 
 // registry id -> snapshot id, where they differ.
 const SNAPSHOT_ID = {libra: 'libra-governor'};
-const KNOWN_LISTING_OVERRIDES = {fornax: {githubUrl: 'https://github.com/horonomy/fornax-core'}};
 
 function broken(message) {
   console.error(`FAIL: ${message}; the check itself is broken.`);
@@ -86,11 +80,7 @@ for (const p of snapshots) {
   if (r.maturity !== p.maturity) errors.push(`${p.id}: registry maturity "${r.maturity}" differs from snapshot maturity "${p.maturity}"`);
   if (trim(r.canonicalUrl) !== trim(p.canonical_url)) errors.push(`${p.id}: registry canonicalUrl "${r.canonicalUrl}" differs from snapshot canonical_url "${p.canonical_url}"`);
   if (trim(r.docsUrl) !== trim(p.docs_url)) errors.push(`${p.id}: registry docsUrl "${r.docsUrl}" differs from snapshot docs_url "${p.docs_url}"`);
-  const override = KNOWN_LISTING_OVERRIDES[rid]?.githubUrl;
-  if (override !== undefined) {
-    if (p.github_url !== null) errors.push(`${p.id}: listing override for githubUrl is stale; the snapshot now carries "${p.github_url}"`);
-    else if (r.githubUrl !== override) errors.push(`${p.id}: registry githubUrl "${r.githubUrl}" differs from the recorded listing override "${override}"`);
-  } else if (trim(r.githubUrl) !== trim(p.github_url)) {
+  if (trim(r.githubUrl) !== trim(p.github_url)) {
     errors.push(`${p.id}: registry githubUrl "${r.githubUrl}" differs from snapshot github_url "${p.github_url}"`);
   }
 }
