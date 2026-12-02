@@ -8,14 +8,14 @@ import {spawnSync} from 'node:child_process';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const script = join(root, 'scripts', 'check-registry-consistency.mjs');
-const registrySource = await readFile(join(root, 'src', 'data', 'productRegistry.ts'), 'utf8');
+const registrySource = await readFile(join(root, 'src', 'data', 'product-registry.data.mjs'), 'utf8');
 const catalogSource = await readFile(join(root, 'src', 'generated', 'company-metadata.ts'), 'utf8');
 
 async function run(registry, catalog) {
   const dir = await mkdtemp(join(tmpdir(), 'registry-consistency-'));
-  await writeFile(join(dir, 'registry.ts'), registry);
+  await writeFile(join(dir, 'registry.data.mjs'), registry);
   await writeFile(join(dir, 'catalog.ts'), catalog);
-  const result = spawnSync(process.execPath, [script, join(dir, 'registry.ts'), join(dir, 'catalog.ts')], {encoding: 'utf8'});
+  const result = spawnSync(process.execPath, [script, join(dir, 'registry.data.mjs'), join(dir, 'catalog.ts')], {encoding: 'utf8'});
   await rm(dir, {recursive: true, force: true});
   return result;
 }
@@ -49,7 +49,7 @@ test('fails loudly when nothing can be compared', async () => {
 test('exits 2, not 1, when the registry cannot be parsed or is missing', async () => {
   const garbage = await run('export const nothing = 1;\n', catalogSource);
   assert.equal(garbage.status, 2);
-  const missing = spawnSync(process.execPath, [script, join(tmpdir(), 'no-such-registry.ts'), join(tmpdir(), 'no-such-catalog.ts')], {encoding: 'utf8'});
+  const missing = spawnSync(process.execPath, [script, join(tmpdir(), 'no-such-registry.mjs'), join(tmpdir(), 'no-such-catalog.ts')], {encoding: 'utf8'});
   assert.equal(missing.status, 2);
 });
 

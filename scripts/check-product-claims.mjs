@@ -228,38 +228,21 @@ function readRegistry() {
  * registryMaturityLabels.ts's header for why the two vocabularies differ and
  * must not be merged).
  */
-function readProductRegistry() {
-  let src;
+async function readProductRegistry() {
+  let loaded;
   try {
-    src = readFileSync(join(ROOT, 'src/data/productRegistry.ts'), 'utf8');
+    loaded = await import(new URL('../src/data/product-registry.data.mjs', import.meta.url).href);
   } catch (e) {
     brokenGate(`cannot read the Product Registry — ${e.message}`);
   }
-  const unionMatch = src.match(
-    /export type ProductMaturity =\s*([\s\S]*?);/,
-  );
-  const registryMaturities = unionMatch
-    ? [...unionMatch[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1])
-    : [];
-  // Entries are top-level object literals in the PRODUCT_REGISTRY array;
-  // splitting on the object boundary keeps each field match scoped to one
-  // entry, rather than a single greedy regex spanning the whole array (the
-  // same span-crossing failure mode readRegistry()'s comment warns about).
-  const arrayMatch = src.match(
-    /export const PRODUCT_REGISTRY:[^=]*=\s*\[([\s\S]*)\]\s*as const;\s*$/,
-  );
-  const entries = arrayMatch
-    ? arrayMatch[1].split(/\n {2}\},\n {2}\{/).map((block) => {
-        const id = block.match(/id:\s*'([^']+)'/)?.[1];
-        const maturity = block.match(/maturity:\s*'([^']+)'/)?.[1];
-        return {id, maturity};
-      })
-    : [];
+  // Imported, not regex-parsed: a layout change in the source can no longer
+  // make this gate read nothing and pass vacuously (HORO-2854).
+  const registryMaturities = [...(loaded.PRODUCT_MATURITIES ?? [])];
+  const entries = (loaded.PRODUCT_ENTRIES ?? []).map(({id, maturity}) => ({id, maturity}));
   if (!registryMaturities.length || !entries.length) {
     brokenGate(
-      'could not parse the ProductMaturity union or PRODUCT_REGISTRY ' +
-        'entries out of src/data/productRegistry.ts — the file shape ' +
-        'changed, so this gate is reading nothing and would pass vacuously',
+      'src/data/product-registry.data.mjs exports no PRODUCT_MATURITIES or ' +
+        'PRODUCT_ENTRIES — this gate would read nothing and pass vacuously',
     );
   }
   return {registryMaturities, entries};
@@ -661,7 +644,7 @@ if (!expectedLabels.size) {
  * Same drift/coverage guard as the portfolio axis above, applied to the
  * Product Registry's separate ProductMaturity vocabulary.
  */
-const {registryMaturities, entries: registryEntries} = readProductRegistry();
+const {registryMaturities, entries: registryEntries} = await readProductRegistry();
 const registryGateLabels = catalogue.registry_maturity_labels ?? {};
 const mappedRegistryMaturities = Object.keys(registryGateLabels).filter(
   (k) => !k.startsWith('$'),
@@ -670,7 +653,7 @@ const mappedRegistryMaturities = Object.keys(registryGateLabels).filter(
 for (const member of registryMaturities) {
   if (!mappedRegistryMaturities.includes(member)) {
     brokenGate(
-      `productRegistry.ts declares ProductMaturity member '${member}' and ` +
+      `the Product Registry declares ProductMaturity member '${member}' and ` +
         `scripts/claim-gate-config.json's registry_maturity_labels has no ` +
         `expected label for it, so a product in that state would be ` +
         `unchecked. Add it to registry_maturity_labels.`,
@@ -681,7 +664,7 @@ for (const member of mappedRegistryMaturities) {
   if (!registryMaturities.includes(member)) {
     brokenGate(
       `scripts/claim-gate-config.json's registry_maturity_labels maps ` +
-        `'${member}', which productRegistry.ts's ProductMaturity union does ` +
+        `'${member}', which the Product Registry's ProductMaturity list does ` +
         `not declare — the map has drifted.`,
     );
   }

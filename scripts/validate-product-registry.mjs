@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Deterministic validation for src/data/productRegistry.ts (HORO-282).
+// Deterministic validation for the Product Registry data
+// (src/data/product-registry.data.mjs; HORO-282, HORO-2854).
 //
 // TypeScript's structural typing already guarantees every entry has the
 // required fields at the right *type* — this script checks the invariants
@@ -10,44 +11,26 @@
 // Usage: node scripts/validate-product-registry.mjs
 // Exit 0 = clean. Exit 1 = a registry entry is invalid.
 
-import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 
-const source = process.argv[2] === '--stdin'
-  ? readFileSync(0, 'utf8')
-  : readFileSync(new URL('../src/data/productRegistry.ts', import.meta.url), 'utf8');
-
-const MATURITY_VALUES = new Set(['experimental', 'beta', 'release_candidate', 'available']);
-
-// The registry is a TS module (typed object literals), not JSON, so it
-// can't be JSON.parse'd directly. Extracting each `{...}` entry inside the
-// PRODUCT_REGISTRY array via a targeted regex is enough to check the
-// invariants below without a full TS parser dependency; `pnpm typecheck`
-// is what enforces the structural shape.
-const arrayMatch = source.match(/PRODUCT_REGISTRY:[^=]*=\s*\[([\s\S]*)\]\s*as const;/);
-if (!arrayMatch) {
-  console.error('FAIL: could not locate PRODUCT_REGISTRY array in productRegistry.ts');
+// Usage: node scripts/validate-product-registry.mjs [registry-data-module]
+// The registry is imported, never parsed as text: product-registry.data.mjs
+// (HORO-2854) exports PRODUCT_ENTRIES and PRODUCT_MATURITIES.
+const modulePath = process.argv[2]
+  ? pathToFileURL(process.argv[2]).href
+  : new URL('../src/data/product-registry.data.mjs', import.meta.url).href;
+let loaded;
+try {
+  loaded = await import(modulePath);
+} catch (error) {
+  console.error(`FAIL: cannot import the product registry data module (${error.message})`);
   process.exit(1);
 }
+const {PRODUCT_ENTRIES: entries, PRODUCT_MATURITIES} = loaded;
+const MATURITY_VALUES = new Set(PRODUCT_MATURITIES);
 
-function field(entryText, name) {
-  const m = entryText.match(new RegExp(`${name}:\\s*(?:'([^']*)'|null)`));
-  if (!m) return undefined;
-  return m[1] === undefined ? null : m[1];
-}
-
-function orderField(entryText) {
-  const m = entryText.match(/order:\s*(\d+)/);
-  return m ? Number(m[1]) : undefined;
-}
-
-// Split on top-level entry boundaries ("{\n    id: '...'").
-const entries = arrayMatch[1]
-  .split(/\n\s*\{\s*\n\s*id:/)
-  .slice(1)
-  .map((chunk) => 'id:' + chunk);
-
-if (entries.length === 0) {
-  console.error('FAIL: PRODUCT_REGISTRY is empty — the public portfolio must not be empty.');
+if (!Array.isArray(entries) || entries.length === 0) {
+  console.error('FAIL: PRODUCT_ENTRIES is empty — the public portfolio must not be empty.');
   process.exit(1);
 }
 
@@ -65,19 +48,19 @@ function isValidHttpsUrl(value) {
   }
 }
 
-for (const entryText of entries) {
-  const id = field(entryText, 'id');
-  const name = field(entryText, 'name');
-  const slug = field(entryText, 'slug');
-  const problem = field(entryText, 'problem');
-  const maturity = field(entryText, 'maturity');
-  const canonicalUrl = field(entryText, 'canonicalUrl');
-  const githubUrl = field(entryText, 'githubUrl');
-  const familyAliasUrl = field(entryText, 'familyAliasUrl');
-  const docsUrl = field(entryText, 'docsUrl');
-  const appUrl = field(entryText, 'appUrl');
-  const apiUrl = field(entryText, 'apiUrl');
-  const order = orderField(entryText);
+for (const entry of entries) {
+  const id = entry.id;
+  const name = entry.name;
+  const slug = entry.slug;
+  const problem = entry.problem;
+  const maturity = entry.maturity;
+  const canonicalUrl = entry.canonicalUrl;
+  const githubUrl = entry.githubUrl;
+  const familyAliasUrl = entry.familyAliasUrl;
+  const docsUrl = entry.docsUrl;
+  const appUrl = entry.appUrl;
+  const apiUrl = entry.apiUrl;
+  const order = typeof entry.order === 'number' ? entry.order : undefined;
   const label = id || name || '(unknown entry)';
 
   if (!id) errors.push(`${label}: missing id`);
@@ -95,9 +78,9 @@ for (const entryText of entries) {
       errors.push(`${label}: null canonicalUrl is only valid for experimental/gated products`);
     }
     for (const [fieldName, value] of [['familyAliasUrl', familyAliasUrl], ['docsUrl', docsUrl], ['appUrl', appUrl], ['apiUrl', apiUrl], ['githubUrl', githubUrl]]) {
-      if (value !== null) errors.push(`${label}: gated product with null canonicalUrl must not expose ${fieldName}`);
+      if (value !== null && value !== undefined) errors.push(`${label}: gated product with null canonicalUrl must not expose ${fieldName}`);
     }
-    if (/legacyAliases:\s*\[\s*'/.test(entryText)) {
+    if (Array.isArray(entry.legacyAliases) && entry.legacyAliases.length > 0) {
       errors.push(`${label}: gated product with null canonicalUrl must not expose legacyAliases`);
     }
   }

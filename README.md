@@ -53,7 +53,8 @@ more repo is actually consuming these tokens in production.
 
 ## Product Registry (HORO-282)
 
-`src/data/productRegistry.ts` is the canonical, version-controlled Horonom
+`src/data/product-registry.data.mjs` (typed by `src/data/productRegistry.ts`) is
+the canonical, version-controlled Horonom
 product portfolio — name, category, one-line problem statement, maturity,
 and canonical/family/GitHub URLs for every publicly-shown product. It is
 the intended source for the corporate site's System Map (HORO-284) and the

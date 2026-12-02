@@ -1,20 +1,21 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const validator = join(root, 'scripts', 'validate-product-registry.mjs');
-const sourcePath = join(root, 'src', 'data', 'productRegistry.ts');
+const sourcePath = join(root, 'src', 'data', 'product-registry.data.mjs');
 
 async function runWith(mutator) {
-  const dir = await mkdtemp(join(root, '.registry-validator-'));
-  const fixture = join(dir, 'registry.ts');
+  const dir = await mkdtemp(join(tmpdir(), 'registry-validator-'));
+  const fixture = join(dir, 'registry.data.mjs');
   const source = await readFile(sourcePath, 'utf8');
   await writeFile(fixture, mutator(source));
-  const result = spawnSync(process.execPath, [validator, '--stdin'], {input: await readFile(fixture), encoding: 'utf8'});
+  const result = spawnSync(process.execPath, [validator, fixture], {encoding: 'utf8'});
   await rm(dir, {recursive: true, force: true});
   return result;
 }
