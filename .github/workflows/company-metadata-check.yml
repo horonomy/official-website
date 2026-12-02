@@ -15,6 +15,7 @@ on:
       - "scripts/check-public-products.mjs"
       - "src/generated/public-products.mjs"
       - "src/data/productRegistry.ts"
+      - "src/data/product-registry.data.mjs"
       - "docusaurus.config.ts"
       - ".github/workflows/company-metadata-check.yml"
   push:
