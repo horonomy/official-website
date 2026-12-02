@@ -2,18 +2,18 @@
 // Product Registry vs product-owned snapshots (HORO-2648). For every product
 // that publishes a pinned public-product.json snapshot
 // (src/generated/public-products.mjs, projected from horonomy/.github), the
-// Product Registry entry (src/data/productRegistry.ts) must carry the same
+// Product Registry entry (src/data/product-registry.data.mjs) must carry the same
 // name, maturity, canonical URL, docs URL (a trailing slash is not a
 // difference) and GitHub URL. A snapshot with no registry entry, or a
 // registry entry that disagrees, fails.
 //
-// Usage: node scripts/check-public-products.mjs [registry.ts] [public-products.mjs]
+// Usage: node scripts/check-public-products.mjs [registry-data-module] [public-products.mjs]
 // Exit 0 consistent, 1 drift, 2 the check cannot run.
 
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
-const registryPath = process.argv[2] ?? new URL('../src/data/productRegistry.ts', import.meta.url);
+const registryPath = process.argv[2] ?? new URL('../src/data/product-registry.data.mjs', import.meta.url);
 const snapshotsPath = process.argv[3] ?? new URL('../src/generated/public-products.mjs', import.meta.url);
 
 // registry id -> snapshot id, where they differ.
@@ -24,42 +24,17 @@ function broken(message) {
   process.exit(2);
 }
 
-let registrySource;
-let snapshotSource;
-try {
-  registrySource = readFileSync(registryPath, 'utf8');
-  snapshotSource = (await import(snapshotsPath instanceof URL ? snapshotsPath.href : pathToFileURL(snapshotsPath).href)).PUBLIC_PRODUCTS;
-} catch (error) {
-  broken(`cannot read an input file (${error.code ?? error.message})`);
-}
-
-function registryEntries(source) {
-  const array = source.match(/PRODUCT_REGISTRY:[^=]*=\s*\[([\s\S]*)\]\s*as const;/);
-  if (!array) throw new Error('could not locate PRODUCT_REGISTRY');
-  const chunks = array[1].split(/\n\s*\{\s*\n\s*id:/).slice(1).map((c) => 'id:' + c);
-  const pick = (text, name) => {
-    const m = text.match(new RegExp(`(?:^|\\n)\\s*${name}:\\s*(?:'([^']*)'|null)`));
-    return m ? (m[1] === undefined ? null : m[1]) : undefined;
-  };
-  return chunks.map((c) => ({
-    id: pick(c, 'id'),
-    name: pick(c, 'name'),
-    maturity: pick(c, 'maturity'),
-    canonicalUrl: pick(c, 'canonicalUrl'),
-    docsUrl: pick(c, 'docsUrl'),
-    githubUrl: pick(c, 'githubUrl'),
-  }));
-}
+const moduleUrl = (path) => (path instanceof URL ? path.href : pathToFileURL(path).href);
 
 let registry;
 let snapshots;
 try {
-  registry = registryEntries(registrySource);
-  snapshots = snapshotSource;
+  registry = (await import(moduleUrl(registryPath))).PRODUCT_ENTRIES;
+  snapshots = (await import(moduleUrl(snapshotsPath))).PUBLIC_PRODUCTS;
 } catch (error) {
-  broken(error.message);
+  broken(`cannot read an input file (${error.code ?? error.message})`);
 }
-if (registry.length === 0 || snapshots.length === 0) broken('could not parse the registry or the snapshots');
+if (!Array.isArray(registry) || !Array.isArray(snapshots) || registry.length === 0 || snapshots.length === 0) broken('could not parse the registry or the snapshots');
 
 const trim = (url) => (url === null || url === undefined ? null : url.replace(/\/+$/, ''));
 const byId = new Map(registry.map((r) => [r.id, r]));

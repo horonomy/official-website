@@ -8,7 +8,7 @@
 // the facts the owning repo publishes (name, maturity, canonical/docs/GitHub
 // URLs, latest tag) reach the site without a hand-typed copy, and so
 // scripts/check-public-products.mjs can fail when the Product Registry
-// (src/data/productRegistry.ts, which also carries editorial fields) disagrees.
+// (src/data/product-registry.data.mjs, which also carries editorial fields) disagrees.
 //
 // The emitted module carries only the fields consumers need (id, name,
 // maturity, canonical/docs/GitHub URLs). Provenance (source repo, commit, blob)

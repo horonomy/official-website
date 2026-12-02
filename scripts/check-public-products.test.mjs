@@ -8,14 +8,14 @@ import {spawnSync} from 'node:child_process';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const script = join(root, 'scripts', 'check-public-products.mjs');
-const registrySource = await readFile(join(root, 'src', 'data', 'productRegistry.ts'), 'utf8');
+const registrySource = await readFile(join(root, 'src', 'data', 'product-registry.data.mjs'), 'utf8');
 const snapshotSource = await readFile(join(root, 'src', 'generated', 'public-products.mjs'), 'utf8');
 
 async function run(registry, snapshots) {
   const dir = await mkdtemp(join(tmpdir(), 'public-products-'));
-  await writeFile(join(dir, 'registry.ts'), registry);
+  await writeFile(join(dir, 'registry.data.mjs'), registry);
   await writeFile(join(dir, 'snapshots.mjs'), snapshots);
-  const result = spawnSync(process.execPath, [script, join(dir, 'registry.ts'), join(dir, 'snapshots.mjs')], {encoding: 'utf8'});
+  const result = spawnSync(process.execPath, [script, join(dir, 'registry.data.mjs'), join(dir, 'snapshots.mjs')], {encoding: 'utf8'});
   await rm(dir, {recursive: true, force: true});
   return result;
 }
