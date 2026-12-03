@@ -44,6 +44,17 @@ test('registry repository links (and paths under them) are allowed; any other ho
   assert.match(errors.join('\n'), /links https:\/\/github.com\/horonomy\/some-private-repo, which is not a listed product repository/);
 });
 
+test('uppercase commit ids and slash-escaped links in bundles are still caught', () => {
+  assert.match(run({files: file(`leak ${'A'.repeat(40)}`)}).join('\n'), /carries commit id aaaaaaaaaaaa/);
+  const escaped = run({files: file('{"u":"https:\\/\\/github.com\\/horonomy\\/some-private-repo"}')});
+  assert.match(escaped.join('\n'), /some-private-repo/);
+});
+
+test('a sentence-ending dot after a listed repository link is not part of the link', () => {
+  const listed = entries.find((e) => e.githubUrl?.includes('horonomy/'))?.githubUrl;
+  assert.deepEqual(run({files: file(`See ${listed}.`)}), []);
+});
+
 test('the real build output of a clean tree passes, and a missing build exits 2', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'public-surface-'));
   try {

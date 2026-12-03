@@ -31,7 +31,7 @@ export const PUBLIC_PRODUCT_IDS = ['ai-agent-assembly', 'octans', 'circinus', 'o
 const OTHER_ALLOWED_GITHUB = ['https://github.com/horonomy/official-website', 'https://github.com/jpmonette/feed'];
 
 const GITHUB_LINK = /https?:\/\/github\.com\/[A-Za-z0-9._/-]*/g;
-const SHA = /\b[0-9a-f]{40}\b/g;
+const SHA = /\b[0-9a-f]{40}\b/gi;
 
 function broken(message) {
   console.error(`FAIL: ${message}; the check itself is broken.`);
@@ -58,11 +58,14 @@ export function findings({entries, pinnedCommit, files, publicIds = PUBLIC_PRODU
   if (missing.length) errors.push(`public list names product(s) missing from the registry: ${missing.join(', ')}`);
   const allowedGithub = [...entries.map((e) => e.githubUrl).filter(Boolean), ...OTHER_ALLOWED_GITHUB];
   for (const {path, text} of files) {
-    for (const sha of new Set(text.match(SHA) ?? [])) {
+    // JSON and JS bundles escape slashes (https:\/\/github.com\/...); look through that.
+    const plain = text.replaceAll('\\/', '/');
+    for (const sha of new Set((plain.match(SHA) ?? []).map((value) => value.toLowerCase()))) {
       if (sha !== pinnedCommit) errors.push(`${path}: carries commit id ${sha.slice(0, 12)}…`);
     }
-    for (const link of new Set(text.match(GITHUB_LINK) ?? [])) {
-      const clean = link.replace(/\/+$/, '');
+    for (const link of new Set(plain.match(GITHUB_LINK) ?? [])) {
+      // a sentence-ending dot, comma or slash is not part of the link
+      const clean = link.replace(/[./,]+$/, '');
       const ok = allowedGithub.some((allowed) => clean === allowed || clean.startsWith(`${allowed}/`) || allowed.startsWith(`${clean}/`) );
       if (!ok) errors.push(`${path}: links ${clean}, which is not a listed product repository`);
     }
