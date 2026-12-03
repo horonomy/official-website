@@ -23,13 +23,11 @@
 //     equivalent) rather than serving a second indexable copy, per
 //     ADR-0006 §3's "avoid duplicate indexable copies" rule this file has
 //     followed since 2026-08-31.
-//   - eridanus.horo.run / eridanus.horonom.com: deliberately NOT added.
-//     horonomy/.github's metadata/release-evidence/eridanus.yaml records
-//     claimed_lifecycle: not_yet_public — no website, no docs, no hosted
-//     service exists. Adding either host here would fabricate a public
-//     surface for a release-gated product; the Eridanus registry entry keeps
-//     canonicalUrl null and therefore resolves "pending", which the Atlas
-//     omits entirely (HORO-2643) until that changes.
+//   - A release-gated product is deliberately NOT added: its host would
+//     fabricate a public surface. Such a product has no registry entry (or
+//     one with canonicalUrl null, which resolves "pending" and which the
+//     Atlas omits entirely, HORO-2643). scripts/check-public-surface.mjs
+//     holds the explicit list of listed products.
 //   - horonomy/{octans,circinus,ophiuchus,horologium} GitHub repos are
 //     PRIVATE, so githubUrl is not a usable fallback for any of them.
 //   - familyAliasUrl (e.g. agent-assembly.horo.run) must never be linked —

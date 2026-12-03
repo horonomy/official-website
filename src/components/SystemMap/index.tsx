@@ -36,7 +36,7 @@ import styles from './SystemMap.module.css';
  * duplicate). This component's original design assumed every registry entry
  * was public-ready ("a product only belongs in the registry once the
  * company is ready to show it publicly"); that assumption broke the moment
- * a release-gated entry (Eridanus, `not_yet_public` per its own
+ * a release-gated entry (`not_yet_public` per its own
  * release-evidence record) was added to the shared registry for Atlas/
  * catalog purposes — this card row rendered it as a real clickable link on
  * the public homepage regardless (HORO-638 company-common reconciliation,

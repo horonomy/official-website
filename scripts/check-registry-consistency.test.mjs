@@ -60,9 +60,9 @@ test('catches a catalog lifecycle that disagrees with the registry', async () =>
   assert.match(result.stderr, /Octans: registry maturity "experimental" expects catalog lifecycle "coming_soon", catalog has "beta"/);
 });
 
-test('allows a product that exists in only one registry (Eridanus has no catalog entry)', async () => {
+test('allows a product that exists in only one registry (the catalog lists incubating initiatives)', async () => {
   const result = await run(registrySource, catalogSource);
   assert.equal(result.status, 0);
-  assert.doesNotMatch(catalogSource, /Eridanus/);
-  assert.match(registrySource, /name: 'Eridanus'/);
+  assert.match(catalogSource, /name: "ArcheWeave"/);
+  assert.doesNotMatch(registrySource, /ArcheWeave/);
 });

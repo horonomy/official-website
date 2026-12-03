@@ -156,31 +156,6 @@ const REGISTRY_BASE = /** @type {const} */ ([
     order: 5,
   },
   {
-    id: 'eridanus',
-    name: 'Eridanus',
-    slug: 'eridanus',
-    category: 'Forensic provenance',
-    problem: 'Traces a data leak back through transformations to its point of origin, after the fact.',
-    maturity: 'experimental',
-    // Intentionally NOT public: horonomy/eridanus's own release-evidence
-    // record (metadata/release-evidence/eridanus.yaml in horonomy/.github)
-    // states claimed_lifecycle: not_yet_public — no website, no docs, no
-    // No public identity surface exists until its independent release gate
-    // crosses. Keep this nullable rather than inventing a placeholder URL.
-    canonicalUrl: null,
-    familyAliasUrl: null,
-    docsUrl: null,
-    appUrl: null,
-    apiUrl: null,
-    // horonomy/eridanus is a private validation/research repo — no
-    // public-visitable link to show.
-    githubUrl: null,
-    celestialIdentity: 'Eridanus',
-    relationship: 'Standalone — usable without any other Horonom product.',
-    legacyAliases: [],
-    order: 6,
-  },
-  {
     id: 'libra',
     slug: 'libra',
     // Comments carried over from the fields now owned by the pinned product snapshot
