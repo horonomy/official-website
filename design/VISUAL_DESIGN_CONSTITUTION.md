@@ -24,7 +24,7 @@ capability or a functioning destination.
 | --- | --- | --- |
 | Living Observatory / company site | Celestial composition, typography, restrained materials and semantic attention | [Brand source](brand/README.md), active [HeroUniverse](../src/components/HeroUniverse/index.tsx) and company narrative |
 | Celestial Atlas | Same token language; fast product scanning and accessible navigation | [Atlas renderer](../atlas/render.mjs), [destination resolver](../atlas/destinations.mjs) and [product registry](../src/data/productRegistry.ts); its own layout and maturity vocabulary |
-| Observatory Console / selected operational workflow | Dense, opaque, efficient presentation; task hierarchy below | Product-owned [North Star](https://github.com/horonomy/eridanus/blob/main/docs/product/NORTH_STAR.md) and [UX specification](https://github.com/horonomy/eridanus/blob/main/docs/design/investigator_ux_spec.md) |
+| Observatory Console / selected operational workflow | Dense, opaque, efficient presentation; task hierarchy below | The owning product's North Star and UX specification (private product repository; not linked here) |
 | Pets Lives Here | Generic accessibility, causal feedback and interruption quality only | Separate **Warm Life × Tactile World × Expressive Personality** identity; product-owned [North Star](https://github.com/horonomy/pet-life-simulator/blob/main/docs/product/NORTH_STAR.md), [Art Direction](https://github.com/horonomy/pet-life-simulator/blob/main/docs/art/ART_DIRECTION.md) and [Animation Bible](https://github.com/horonomy/pet-life-simulator/blob/main/docs/art/ANIMATION_BIBLE.md) |
 
 Product references may require authorized repository access. Do not copy their
