@@ -13,7 +13,7 @@ already in production use:
   `retries: 0` makes `on-first-retry` never fire.
 - `fornax-cloud/frontend/playwright.config.ts` — a second independent
   product's own E2E suite.
-- `eridanus/tests/e2e/playwright.config.ts` (+ `playwright.compose.config.ts`)
+- a third product's `tests/e2e/playwright.config.ts` (+ `playwright.compose.config.ts`)
   — a Compose-backed E2E suite (`golden-path.compose.spec.ts`,
   `investigator-ui.spec.ts`) exercising a real containerized deployment
   shape.
