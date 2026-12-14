@@ -4,7 +4,7 @@ import {readFile, realpath, stat} from 'node:fs/promises';
 import {resolve, extname, sep} from 'node:path';
 
 const roots = [[4174, 'build'], [4175, 'atlas/dist']];
-const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.woff2':'font/woff2', '.ico':'image/x-icon'};
+const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.woff2':'font/woff2', '.ico':'image/x-icon'};
 const servers = [];
 for (const [port, dir] of roots) {
   const root = await realpath(dir);

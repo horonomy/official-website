@@ -40,6 +40,16 @@ const config: Config = {
   organizationName: 'horonomy',
   projectName: 'official-website',
 
+  staticDirectories: ['static', '.cinematic-site'],
+  plugins: [
+    ['./cinematic/site-plugin.cjs', {
+      measurementId: GA_MEASUREMENT_ID,
+      consentDefaultScript,
+      gtagConfigScript,
+      contact: COMPANY_CONTACTS.hello,
+    }],
+  ],
+
   onBrokenLinks: 'throw',
 
   i18n: {
@@ -125,16 +135,22 @@ const config: Config = {
   // (HORO-37). The tracker replaces the route tracking we lose by not using
   // the preset `gtag` plugin.
   clientModules: [
-    require.resolve('./src/analytics/gtagRouteTracker.ts'),
-    require.resolve('./src/analytics/consentBanner.ts'),
+    './src/analytics/gtagRouteTracker.ts',
+    './src/analytics/consentBanner.ts',
     // Delegated click tracking for taxonomy §2.4 nav/footer events (HORO-41).
-    require.resolve('./src/analytics/navbarEvents.ts'),
+    './src/analytics/navbarEvents.ts',
   ],
 
   presets: [
     [
       'classic',
       {
+        sitemap: {
+          async createSitemapItems({defaultCreateSitemapItems, ...params}) {
+            const items = await defaultCreateSitemapItems(params);
+            return [...items, {url: new URL('/atlas/', params.siteConfig.url).href}];
+          },
+        },
         docs: {
           sidebarPath: './sidebars.ts',
           editUrl: 'https://github.com/horonomy/official-website/tree/main/',
@@ -192,10 +208,10 @@ const config: Config = {
       // per the AC that horo.run must read as the Atlas, not a second
       // company homepage.
       items: [
-        {to: '/#products', label: 'Products', position: 'right'},
+        {to: '/company/#products', label: 'Products', position: 'right'},
         {href: 'https://horo.run', label: 'Atlas ↗', position: 'right'},
-        {to: '/#observatory', label: 'Observatory', position: 'right'},
-        {to: '/#manifesto', label: 'Manifesto', position: 'right'},
+        {to: '/company/#observatory', label: 'Observatory', position: 'right'},
+        {to: '/company/#manifesto', label: 'Manifesto', position: 'right'},
         {to: '/blog', label: 'Blog', position: 'right'},
         // Points at the ai-agent-assembly GitHub org page (where the actual
         // product source lives) per IA plan §3.1. `horonomy_github_click`
@@ -238,8 +254,8 @@ const config: Config = {
         {
           title: 'Company',
           items: [
-            {label: 'Manifesto', to: '/#manifesto'},
-            {label: 'Observatory', to: '/#observatory'},
+            {label: 'Manifesto', to: '/company/#manifesto'},
+            {label: 'Observatory', to: '/company/#observatory'},
             {label: 'Blog', to: '/blog'},
           ],
         },

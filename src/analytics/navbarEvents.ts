@@ -123,7 +123,7 @@ function classifyLink(anchor: HTMLAnchorElement): MatchResult | null {
   if (
     url.hostname === window.location.hostname &&
     url.hash === '#manifesto' &&
-    (url.pathname === '/' || url.pathname === '')
+    (['/', '/company', '/company/'].includes(url.pathname))
   ) {
     return {event: 'horonomy_manifesto_click', target_product: 'horonomy'};
   }
