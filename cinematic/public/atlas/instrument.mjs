@@ -46,6 +46,15 @@ export function mountInstrument(canvas,items,{select,reduce,status}){
    art=craftInstrument(items,localFigure,{willReadFrequently:true});
    canvas.dataset.layerSource='procedural';
   }finally{clearTimeout(timer)}
+  // Compositing both the decoded plates and the CPU fallback from ordinary
+  // canvases preserves the original sampler at phone scale and high density.
+  for(const key of ['face','bezel']){
+   const source=art[key],plate=document.createElement('canvas');
+   plate.width=source.width;
+   plate.height=source.height;
+   plate.getContext('2d').drawImage(source,0,0);
+   art[key]=plate;
+  }
   if(active)present();
  }
  function backdrop(){
