@@ -32,3 +32,28 @@ test('cinematic entries, corporate consent and eight public product profiles', a
   }
   expect(errors).toEqual([]);
 });
+
+for (const failure of ['missing context', 'failed copy']) {
+  test('instrument keeps the original plates after a ' + failure, async ({page}) => {
+    await page.route('https://**/*', route => route.abort());
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.addInitScript(failure => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        if (type === '2d' && this.width === 2048 && this.height === 2048) {
+          window.plateFailureObserved = true;
+          if (failure === 'missing context') return null;
+          return {drawImage() { throw new Error('Simulated canvas copy failure'); }};
+        }
+        return getContext.call(this, type, ...args);
+      };
+    }, failure);
+    await page.goto(site + '/atlas/?view=instrument');
+    await page.getByRole('button', {name: 'Reject', exact: true}).click();
+    await expect(page.locator('#dial')).toHaveAttribute('data-layer-source', 'prepared');
+    await expect(page.locator('#dial')).toHaveAttribute('data-focus-settled', 'true');
+    expect(await page.evaluate(() => window.plateFailureObserved)).toBe(true);
+    await page.locator('#next').click();
+    await expect(page.locator('#dial')).toHaveAttribute('data-focus-product', 'fornax');
+  });
+}

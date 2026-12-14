@@ -52,8 +52,18 @@ export function mountInstrument(canvas,items,{select,reduce,status}){
    const source=art[key],plate=document.createElement('canvas');
    plate.width=source.width;
    plate.height=source.height;
-   plate.getContext('2d').drawImage(source,0,0);
-   art[key]=plate;
+   // The decoded or painted sources are already usable if the extra
+   // compositor storage is unavailable on a memory-constrained device.
+   try{
+    const context=plate.getContext('2d');
+    if(!context)break;
+    context.drawImage(source,0,0);
+    if(context.isContextLost?.())break;
+    art[key]=plate;
+   }catch(error){
+    console.warn('Using the original Instrument layers after a canvas allocation failure.',error);
+    break;
+   }
   }
   if(active)present();
  }
