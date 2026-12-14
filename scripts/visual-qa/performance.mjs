@@ -75,7 +75,7 @@ try {
         });
         const traceName=surface+'-'+device+'-'+run+'.trace.json.gz';
         await cdp.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,v8.execute',transferMode:'ReturnAsStream'});
-        await page.goto(origin+'/',{waitUntil:'load'});
+        await page.goto(origin+(surface==='website'?'/company/':'/'),{waitUntil:'load'});
         await settled(page);
         const fonts=await page.evaluate(()=>[...document.fonts].map(face=>({family:face.family,status:face.status})));
         // HORO-1498: readiness above waits for these faces. Kept as a hard check so
@@ -89,7 +89,7 @@ try {
           event.preventDefault();
           if(event.isTrusted)requestAnimationFrame(()=>requestAnimationFrame(()=>window.__horoQA.actionFrames.push(performance.now()-event.timeStamp)));
         }));
-        const action=page.locator(surface==='website'?'#observatory a[href="/#products"]':'.hn-atlas-card__link').first();
+        const action=page.locator(surface==='website'?'#observatory a[href="/company/#products"]':'.hn-atlas-card__link').first();
         const initial=await cdp.send('Performance.getMetrics');
         const start=await page.evaluate(()=>{
           performance.mark('qa-scene-start');

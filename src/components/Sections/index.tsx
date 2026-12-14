@@ -188,7 +188,7 @@ function Philosophy(): React.ReactElement {
 
 function Manifesto(): React.ReactElement {
   // Same-hostname link — MUST NOT carry UTM per UTM conventions §5.2.
-  const manifestoHref = '/#manifesto';
+  const manifestoHref = '/company/#manifesto';
   const onManifestoClick = (): void => {
     trackHoronomyEvent('horonomy_manifesto_click', {
       cta_location: 'body',

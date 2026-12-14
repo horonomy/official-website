@@ -1,0 +1,64 @@
+:root{color-scheme:dark;--ink:#0b111c;--paper:#f2e9d9;--gold:#d8b77b;--muted:#a6aeb9;--line:#ba9c623b;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 43%,#17253a 0,#0c1422 47%,#090e18 85%);color:var(--paper)}[hidden]{display:none!important}a{color:inherit}a,button{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;background:none;cursor:pointer;border:1px solid var(--line);padding:10px 14px}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #f0d097;outline-offset:4px}button:hover,a:hover{color:#ffe0aa}.mast{display:flex;align-items:center;gap:24px;padding:25px clamp(20px,4vw,64px);border-bottom:1px solid #b39c651c}.brand{font-weight:700;font-size:clamp(27px,3vw,38px);letter-spacing:-.075em;text-decoration:none}.brand span{color:var(--gold)}.back{font-size:13px;text-decoration:none;color:#c5bba9}.edition{margin-left:auto;letter-spacing:.18em;font-size:10px;color:var(--gold)}.atlas-page{max-width:1800px;margin:auto;padding:0 clamp(20px,4vw,64px)}.heading{position:relative;padding:25px 0 20px}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--gold);margin:0 0 10px}.heading h1,.profile h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.045em;line-height:1.04;margin:0}.heading h1{font-size:clamp(32px,4.5vw,64px)}.heading h1 em{font-weight:400;color:#d8b77b}.lead{color:var(--muted);font-size:13px;margin:10px 0 0}.view-switch{position:absolute;right:0;bottom:22px;display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:4px}.view-switch a{text-decoration:none;font-size:12px;color:var(--muted);padding:10px 15px;white-space:nowrap}.view-switch a[aria-current=page]{background:#d9b77a17;color:#f3d7a4;box-shadow:inset 0 -1px #d8b77b}.workspace{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:clamp(22px,4vw,65px);align-items:start;border-top:1px solid var(--line);padding-top:19px}.stage{position:relative;min-width:0;isolation:isolate}.instrument-stage,.firmament-stage{position:relative;height:clamp(420px,61vh,820px);overflow:hidden;background:#090f1b;border:1px solid #9b845229;border-radius:2px}.instrument-stage{background:radial-gradient(ellipse at 25% 50%,#263144,#111a28 56%,#0b111c 82%)}.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.stage canvas:active{cursor:grabbing}.stage-caption{position:absolute;left:18px;top:17px;pointer-events:none;text-shadow:0 1px 9px #000;color:#cdb88e;font-size:10px;letter-spacing:.16em}.stage-caption small{display:block;font-size:10px;letter-spacing:.035em;color:#a9aeb9;margin-top:8px}.turn-controls,.sky-controls{position:absolute;display:flex;gap:8px;align-items:center;bottom:15px;right:15px;background:#0b111cbb;padding:5px}.turn-controls button,.sky-controls button{min-width:40px;min-height:40px;font-size:13px}.turn-controls span{font-size:11px;color:#d7bf8d;padding:0 6px;font-variant-numeric:tabular-nums}.index-mark{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:10px;height:18px;background:#edce91;clip-path:polygon(0 50%,100% 0,100% 100%);pointer-events:none;filter:drop-shadow(0 0 5px #e3bc77)}.render-status{margin:9px 0;color:#949ca8;font-size:11px;min-height:16px}.profile{padding:12px 0 0;min-width:0}.profile h2{font-size:clamp(30px,4vw,58px);overflow-wrap:anywhere}.astronomy{font-family:Georgia,serif;color:#b7a27c;font-size:14px;margin:8px 0 14px}.tagline{font-family:Georgia,serif;font-size:clamp(17px,1.5vw,24px);line-height:1.45;color:#e0c99f;margin:0}.fine-rule{height:1px;background:linear-gradient(90deg,#b99b60,#b99b6020);margin:20px 0}.profile dl{margin:0}.profile dt{color:#e7d4ae;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.11em;margin:0 0 6px}.profile dd{margin:0 0 16px;color:#c4c9d1;line-height:1.55;font-size:13px}.capabilities{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}.capabilities span{font-size:11px;color:#cfb988;border:1px solid var(--line);padding:6px 8px}.refs{display:flex;flex-wrap:wrap;gap:8px}.refs a{border:1px solid #ba9c6270;padding:10px 14px;font-size:12px;text-decoration:none;color:#f1d6a6}.note{font-size:11px;color:#9ca5b0;line-height:1.6}.project-list{display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.project-list button{font-size:11px;text-align:left;padding:8px 10px;border-color:#aa976239;min-height:36px}.project-list button[aria-pressed=true]{background:#d9b77a1a;border-color:#bda069;color:#f2d3a1}.astronomy-note{margin-top:14px}footer{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:.12em;color:#968e80;border-top:1px solid var(--line);padding:18px 0;margin-top:20px}footer a{letter-spacing:0;text-decoration:none}.atlas-page[data-view=firmament] .workspace{grid-template-columns:minmax(0,2.1fr) minmax(285px,1fr)}@media(max-width:850px){.workspace,.atlas-page[data-view=firmament] .workspace{grid-template-columns:1fr;gap:14px}.view-switch{position:static;display:inline-flex;margin-top:14px}.heading{padding:20px 0 16px}.instrument-stage,.firmament-stage{height:clamp(290px,56vh,500px)}.profile{padding-top:0}.profile h2{font-size:36px}.mast{padding:18px 20px;gap:12px}.edition{display:none}.back{margin-left:auto;font-size:11px}.stage-caption{left:12px;top:12px}.turn-controls,.sky-controls{bottom:10px;right:10px}.atlas-page{padding:0 17px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Full-bleed observatory: the canvas is the environment, not a bordered widget. */
+html,body{width:100%;min-height:100%;overflow:hidden}
+body{background:#080e19}
+.mast{position:fixed;inset:0 0 auto;z-index:5;border:0;padding:clamp(15px,3vw,32px) clamp(20px,4vw,64px);pointer-events:none;background:linear-gradient(180deg,#070c15e0,transparent)}
+.mast a,.mast button{pointer-events:auto}
+.atlas-page{position:fixed;inset:0;max-width:none;width:100%;height:100%;height:100dvh;margin:0;padding:0;isolation:isolate}
+.workspace,.atlas-page[data-view=firmament] .workspace{position:absolute;inset:0;display:block;border:0;padding:0}
+.stage{position:absolute;inset:0;isolation:auto}
+.instrument-stage,.firmament-stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;background:#080e19;overflow:hidden}
+.stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.heading{position:absolute;z-index:4;top:clamp(66px,9vh,104px);left:clamp(20px,4vw,64px);right:clamp(20px,4vw,64px);padding:0;pointer-events:none;text-shadow:0 2px 22px #060a12}
+.heading h1{font-size:clamp(29px,3.6vw,58px);line-height:1.04}
+.heading .lead{color:#c5cbd2;margin-top:7px}
+.heading .view-switch{position:absolute;top:0;bottom:auto;right:0;pointer-events:auto;display:flex;margin:0;border:1px solid #bca16f5c;border-radius:40px;background:#09111caa}
+.view-switch a{border-radius:32px;padding:10px 15px}
+.view-switch a[aria-current=page]{background:#b79a6427;box-shadow:none;color:#ffe1a5}
+.stage-caption{top:auto;left:clamp(20px,4vw,64px);bottom:104px;text-shadow:0 2px 12px #05080e}
+.turn-controls,.sky-controls{bottom:49px;left:clamp(20px,4vw,64px);right:auto;z-index:3;background:#080f1bb8;border:1px solid #bca16f42;border-radius:40px;padding:4px}
+.turn-controls button,.sky-controls button{border-radius:50%;border-color:#bca16f6b}
+.sky-controls button:last-child{border-radius:30px}
+.render-status{position:absolute;bottom:20px;left:clamp(20px,4vw,64px);margin:0;z-index:2;pointer-events:none;color:#b9bfcd;text-shadow:0 2px 12px #070c15}
+.profile{position:absolute;z-index:4;right:0;top:clamp(143px,19vh,210px);bottom:48px;width:clamp(280px,29vw,420px);margin:0;padding:24px clamp(24px,3.2vw,52px) 18px 28px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:linear-gradient(90deg,#090e1800 0,#0a111ce8 25%,#0a111cf8 100%);text-shadow:0 2px 14px #06090f}
+.profile h2{font-size:clamp(28px,3.6vw,56px);line-height:1.02}
+.profile .tagline{font-size:clamp(16px,1.6vw,23px)}
+.profile-more{margin-top:16px}.profile-more summary{cursor:pointer;color:#dcc394;font-size:12px;letter-spacing:.06em;padding:6px 0}
+.profile-more .fine-rule{margin:9px 0 17px}
+.profile .project-list{border-top-color:#ba9c6260}
+.project-list button{background:#101c2bb8;min-height:36px}
+.atlas-page>footer{position:absolute;bottom:12px;right:clamp(20px,4vw,64px);left:auto;margin:0;padding:0;z-index:4;border:0;gap:14px;text-shadow:0 2px 12px #000}
+.atlas-page>footer span{display:none}
+.index-mark{z-index:1;opacity:.8}
+@media(max-width:850px),(max-height:560px){
+ .mast{padding:14px 18px;gap:10px}.mast .brand{font-size:27px}.edition{display:none}.back{margin-left:auto;font-size:12px}
+ .heading{top:61px;left:18px;right:18px}.heading h1{font-size:clamp(26px,6vw,39px)}.heading .eyebrow,.heading .lead{display:none}
+ .heading .view-switch{position:static;display:inline-flex;margin-top:10px;padding:3px}.view-switch a{padding:8px 12px;font-size:11px}
+ .profile{top:auto;left:0;right:0;bottom:0;width:100%;max-height:54dvh;padding:36px 18px max(20px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#080e1800,#080e18ee 35px,#080e18 78px);overflow:auto}
+ .profile h2{font-size:clamp(26px,7vw,38px)}.profile .eyebrow{margin-bottom:4px}.profile .astronomy{font-size:12px;margin:4px 0 6px}.profile .tagline{font-size:15px}
+ .profile-more{margin-top:7px}.profile-more summary{padding:7px 0}.profile .project-list{margin-top:5px;padding-top:8px;flex-wrap:nowrap;overflow:auto;scrollbar-width:none;gap:6px}.project-list button{flex:0 0 auto;white-space:nowrap;padding:8px 11px}
+ .stage-caption{display:none}.turn-controls,.sky-controls{left:18px;bottom:calc(var(--profile-height,178px) + 9px)}.turn-controls button,.sky-controls button{min-height:36px;min-width:36px}
+ .render-status{left:18px;bottom:calc(var(--profile-height,178px) + 54px);font-size:10px}
+ .atlas-page>footer{display:none}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .heading h1{font-size:24px}.heading{top:54px}.profile{left:auto;width:min(42vw,310px);top:112px;bottom:0;max-height:none;padding:14px 16px;background:linear-gradient(90deg,#080e1800,#080e18ed 26px,#080e18)}
+ .profile h2{font-size:25px}.profile .project-list{flex-wrap:wrap}.heading .view-switch{position:absolute;top:0;right:0;margin:0}.turn-controls,.sky-controls{bottom:24px}.render-status{bottom:8px}
+}
+@supports not (height:100dvh){.atlas-page{height:100vh}.profile{max-height:54vh}}
+
+/* Quiet version metadata in the existing eyebrow row; no additional panel. */
+.product-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.product-version{color:#c5b48f;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:400;letter-spacing:.035em;font-variant-numeric:tabular-nums;white-space:nowrap;text-transform:none}
+
+/* Compact references: one 44px touch target per destination. The shared
+   tooltip line reserves space so it never covers the surrounding copy. */
+.refs{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:20px}
+.refs .ref-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid #ba9c6260;border-radius:5px;color:#d8b77b;background:#101c2b70;text-decoration:none;transition:color .18s,border-color .18s,background .18s,box-shadow .18s}
+.ref-link svg{display:block;width:22px;height:22px;pointer-events:none}
+.ref-link .ref-tooltip{position:absolute;left:0;bottom:0;max-width:100%;color:#d8c6a3;font-size:11px;line-height:16px;letter-spacing:.025em;white-space:nowrap;visibility:hidden;pointer-events:none}
+.refs .ref-link:focus-visible{outline:2px solid #f0d097;outline-offset:3px;color:#ffe3ac;border-color:#d8b77b;background:#d9b77a17;box-shadow:0 0 12px #d8b77b24}
+.ref-link:focus-visible .ref-tooltip{visibility:visible}
+@media(hover:hover){.refs .ref-link:hover{color:#ffe3ac;border-color:#d8b77b;background:#d9b77a17;box-shadow:0 0 12px #d8b77b24}.ref-link:hover .ref-tooltip{visibility:visible}.refs:has(.ref-link:hover) .ref-link:focus-visible:not(:hover) .ref-tooltip{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.refs .ref-link{transition:none}}

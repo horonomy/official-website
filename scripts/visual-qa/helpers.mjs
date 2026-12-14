@@ -12,7 +12,7 @@ import {recordFontResponses, serveCachedFont} from './font-cache.mjs';
 export const surfaces = [
   // `fonts` is what readiness waits for and what the assertion in open() checks,
   // from one declaration rather than a name comparison in each place.
-  {name:'website', url:'http://127.0.0.1:4174/', action:'#observatory a[href="/#products"]', decline:'Reject', reducedMotionState:'#observatory[data-hn-motion="static"]', fonts:requiredFontFamilies},
+  {name:'website', url:'http://127.0.0.1:4174/company/', action:'#observatory a[href="/company/#products"]', decline:'Reject', reducedMotionState:'#observatory[data-hn-motion="static"]', fonts:requiredFontFamilies},
   {name:'atlas', url:'http://127.0.0.1:4175/', action:'.hn-atlas-card__link', decline:'Decline'},
 ];
 export function traversalKey(info) {

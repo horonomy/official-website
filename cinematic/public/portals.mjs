@@ -1,0 +1,16 @@
+import {portalPosition} from './portal-geometry.mjs';
+import {startDeparture,forgetArrival} from './portal-cinema.mjs';
+export function atlasURL(kind,locationURL=location.href){const current=new URL(locationURL),u=new URL('./atlas/',current);u.searchParams.set('view',kind);for(const key of ['mode','debug'])if(current.searchParams.has(key))u.searchParams.set(key,current.searchParams.get(key));return u.href}
+export function mountPortals(main,{reduced,render,onStart,onFinish}){
+ const buttons={},state={kind:null,progress:0,fade:0,elapsed:0,galaxyExtra:0,instrumentExtra:0,glow:0},level={instrument:0,firmament:0},phase={instrument:0,firmament:0};let hover=null,last=null,flight=null;
+ function position(){const r=main.getBoundingClientRect();if(!r.width||!r.height)return;for(const [kind,button] of Object.entries(buttons)){const p=portalPosition(r.width,r.height,kind);if(kind==='firmament')state.galaxyEntry=p.source;button.hidden=!p.visible;Object.assign(button.style,{left:p.x+'px',top:p.y+'px',width:2*p.rx+'px',height:2*p.ry+'px'})}}
+ function advance(now){const dt=last===null?0:Math.min(.06,Math.max(0,(now-last)/1000));last=now;
+  for(const k of ['instrument','firmament']){const target=hover===k&&!reduced.matches&&!flight?1:0;level[k]+=(target-level[k])*(1-Math.exp(-dt*7));if(level[k]<.002&&target===0){level[k]=0;phase[k]=0}else phase[k]+=dt*(k==='instrument'?2.0:7)*level[k]}
+  state.galaxyExtra=phase.firmament*level.firmament;state.instrumentExtra=phase.instrument*level.instrument;state.glow=level.instrument;return state;
+ }
+ function reset(){flight=null;hover=null;last=null;for(const k of Object.keys(level)){level[k]=0;phase[k]=0;buttons[k].disabled=false}Object.assign(state,{kind:null,progress:0,fade:0,elapsed:0,galaxyExtra:0,instrumentExtra:0,glow:0});main.classList.remove('portal-active');main.removeAttribute('aria-busy');onFinish();position()}
+ function begin(kind){if(flight)return;forgetArrival();if(reduced.matches){location.assign(atlasURL(kind));return}const r=main.getBoundingClientRect(),p=portalPosition(r.width,r.height,kind);const origin=(100*p.x/r.width)+'% '+(100*p.y/r.height)+'%';flight={kind};main.classList.add('portal-active');main.setAttribute('aria-busy','true');for(const b of Object.values(buttons))b.disabled=true;onStart();startDeparture(kind,atlasURL(kind),{origin,onCancel(){reset();if(!document.hidden)buttons[kind].focus()}})}
+ for(const [kind,label] of [['instrument','Explore the celestial instrument'],['firmament','Explore the celestial firmament']]){const b=document.createElement('button');b.type='button';b.className='scene-portal';b.dataset.portal=kind;b.setAttribute('aria-label',label);const hint=document.createElement('span');hint.textContent=kind==='instrument'?'Explore the instrument ↗':'Enter the firmament ↗';b.append(hint);b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!flight)hover=kind});b.addEventListener('pointerleave',()=>{if(hover===kind)hover=null});b.addEventListener('focus',()=>{if(!flight)hover=kind});b.addEventListener('blur',()=>{if(hover===kind)hover=null});b.addEventListener('click',()=>begin(kind));main.append(b);buttons[kind]=b}
+ window.addEventListener('pageshow',e=>{if(e.persisted)reset()});new ResizeObserver(position).observe(main);position();
+ return {state,advance,position,isFlying:()=>!!flight,begin};
+}

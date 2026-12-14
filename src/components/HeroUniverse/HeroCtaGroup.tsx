@@ -25,7 +25,7 @@ import styles from './HeroCtaGroup.module.css';
 export default function HeroCtaGroup(): React.ReactElement {
   return (
     <div className={styles.root}>
-      <Link className={styles.solid} to="/#products">
+      <Link className={styles.solid} to="/company/#products">
         Explore our systems{' '}
         <span className={styles.arrow} aria-hidden="true">
           →

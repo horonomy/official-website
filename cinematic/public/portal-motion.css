@@ -1,0 +1,14 @@
+/* A restrained, source-attached warm or cool photographic dissolve. Same
+   optical plate on both documents, so the route does not cut to empty black. */
+:root{--portal-origin:50% 50%}
+.portal-lens,html[data-portal-arrival]:not([data-portal-arrival-mounted])::before{position:fixed;inset:0;z-index:1001;pointer-events:auto;display:block;background:radial-gradient(ellipse at 50% 48%,#39483c 0%,#252d30 29%,#111b24 62%,#080e19 100%)}
+.portal-lens[data-kind=firmament],html[data-portal-arrival=firmament]:not([data-portal-arrival-mounted])::before{background:radial-gradient(ellipse at 50% 48%,#343e58 0%,#202d44 32%,#111b2e 62%,#080e19 100%)}
+html[data-portal-arrival]:not([data-portal-arrival-mounted])::before{content:"";pointer-events:none}
+.portal-lens:not(.portal-arrive){animation:portal-depart .68s cubic-bezier(.22,.61,.36,1) both}
+.portal-lens.portal-arrive{opacity:1;transition:opacity .72s cubic-bezier(.22,.61,.36,1)}
+.portal-lens.portal-reveal{opacity:0;pointer-events:none}
+html[data-portal-departure] .film,html[data-portal-departure] .poster{transform-origin:var(--portal-origin);animation:portal-drift .68s cubic-bezier(.22,.61,.36,1) both}
+html[data-portal-departure] #atlas-page .stage{transform-origin:50% 50%;animation:portal-drift .68s cubic-bezier(.22,.61,.36,1) both}
+@keyframes portal-depart{0%{opacity:0}28%{opacity:.12}72%{opacity:.80}100%{opacity:1}}
+@keyframes portal-drift{0%{transform:scale(1)}100%{transform:scale(1.055)}}
+@media(prefers-reduced-motion:reduce){.portal-lens,html[data-portal-arrival]::before{display:none!important}html[data-portal-departure] .film,html[data-portal-departure] .poster,html[data-portal-departure] #atlas-page .stage{animation:none!important}}

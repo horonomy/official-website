@@ -19,6 +19,7 @@
     "check:registry": "node scripts/validate-product-registry.mjs",
     "check:action-pins": "node scripts/check-action-pins.mjs",
     "build:atlas": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types atlas/build.mts",
+    "test:cinematic": "node cinematic/registry.mjs && node cinematic/scripts/instrument-layers.mjs check && node cinematic/scripts/verify.mjs",
     "test:atlas": "node --test atlas/test/*.test.mjs",
     "typecheck:atlas": "tsc -p atlas",
     "check:visual": "node scripts/visual-qa/run.mjs rendered",

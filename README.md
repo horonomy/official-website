@@ -2,11 +2,11 @@
 
 > Defining the boundaries of autonomy.
 
-The Horonom company website, built with [Docusaurus](https://docusaurus.io/)
-(classic preset, TypeScript). The homepage implements design direction **3a —
-"The First Horologer"** (observatory hero) joined to the full-page content
-architecture (Hero → Lore → Philosophy → Products → Manifesto), from the
-`Horonomy Homepage Directions` design canvas.
+The cinematic homepage and Celestial Atlas are standalone documents at `/` and
+`/atlas/`. Docusaurus serves the company overview at `/company/`, the blog and
+the documentation. Existing home section bookmarks open the corresponding
+company sections. The separately deployed Product Atlas at horo.run uses
+`atlas/` and its own build.
 
 ## Design system
 
@@ -74,9 +74,17 @@ registry from `src/generated/company-metadata.ts`'s minimal footer catalog
 pnpm install
 pnpm start        # dev server, http://localhost:3000
 pnpm typecheck    # tsc, no emit
+pnpm test:cinematic   # public catalogue, scene, geometry and HTTP checks
 pnpm build        # static output → build/
 pnpm serve        # serve the production build locally
 ```
+
+The cinematic source lives under `cinematic/public/`. The site plugin includes
+the corporate consent and page-view modules, contact address, canonical URLs and
+license notices in the build. The browser's offline product identity snapshot
+is generated from the official product registry. After updating a product
+destination, run `node cinematic/registry.mjs --write` and review the diff.
+Approved editorial fields and version labels live in `cinematic/public/atlas/catalogue.mjs`.
 
 ## Deploy
 
