@@ -22,25 +22,30 @@ export function mountInstrument(canvas,items,{select,reduce,status}){
   resize();
   schedule();
  }
- async function decodeLayer(filename){
-  const image=new Image();
-  image.src=new URL('../art/instrument/'+filename,import.meta.url).href;
-  await image.decode();
-  if(image.naturalWidth!==2048||image.naturalHeight!==2048)throw Error('Unexpected instrument texture dimensions');
-  return image;
- }
  async function prepare(){
+  const images=[new Image(),new Image()];
+  const filenames=[instrumentLayers.face,instrumentLayers.bezel];
+  let timer;
   try{
-   const [face,bezel]=await Promise.all([decodeLayer(instrumentLayers.face),decodeLayer(instrumentLayers.bezel)]);
+   const decoded=Promise.all(images.map(async (image,i)=>{
+    image.src=new URL('../art/instrument/'+filenames[i],import.meta.url).href;
+    await image.decode();
+    if(image.naturalWidth!==2048||image.naturalHeight!==2048)throw Error('Unexpected instrument texture dimensions');
+   }));
+   // A cold cellular download must not keep the instrument hidden. The same
+   // drawing instructions remain available locally when the images are slow.
+   const budget=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Instrument texture deadline')),850)});
+   await Promise.race([decoded,budget]);
    if(disposed)return;
-   art={face,bezel,figures:items.map(p=>localFigure(p.group,p.figures,246,205))};
+   art={face:images[0],bezel:images[1],figures:items.map(p=>localFigure(p.group,p.figures,246,205))};
    canvas.dataset.layerSource='prepared';
   }catch(error){
+   for(const image of images)image.removeAttribute('src');
    if(disposed)return;
    console.warn('Instrument textures unavailable; drawing the procedural original.',error);
    art=craftInstrument(items,localFigure,{willReadFrequently:true});
    canvas.dataset.layerSource='procedural';
-  }
+  }finally{clearTimeout(timer)}
   if(active)present();
  }
  function backdrop(){
