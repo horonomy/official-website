@@ -1,17 +1,26 @@
 overrides:
   brace-expansion: ^1.1.18
   browserslist: ^4.28.7
-  fast-uri: ^3.1.6
+  fast-uri: ^3.1.9
   js-yaml: ^4.3.2
   nanoid: ^3.3.18
   postcss: ^8.5.23
-  serialize-javascript: ^7.0.5
+  serialize-javascript: ^7.1.3
   svgo: ^3.3.5
   baseline-browser-mapping: ^2.11.0
   colord: ^2.9.4
-  qs: ^6.16.0
-  joi: ^17.13.6
+  qs: ^6.16.1
+  joi: ^17.13.9
   '@swc/html': ^1.16.2
   image-size: ^2.0.3
   sockjs>uuid: ^11.1.1
-  undici: ^7.29.1
+  undici: ^7.30.1
+  # Docusaurus 3 pins Tinypool 1; the worker options fixes first coexist in 2.1.2.
+  '@docusaurus/core>tinypool': 2.1.2
+  # SVGO 3 and its selector consumers use the v6 parser API.
+  css-what@^6: 8.1.0
+  # SockJS and faye-websocket still request the vulnerable 0.7 driver.
+  websocket-driver@~0.7: 0.8.3
+  # Wrangler pins Miniflare, which pins these development simulator dependencies.
+  miniflare>sharp: 0.35.5
+  miniflare>ws: ^8.23.0

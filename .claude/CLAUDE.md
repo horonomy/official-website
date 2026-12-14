@@ -41,7 +41,7 @@ They govern presentation and verification; product-owned truth remains authorita
 - **Framework**: Docusaurus 3.10.x (classic preset) + React 19, TypeScript.
 - **Package manager**: **pnpm** (v10). `pnpm-lock.yaml` is committed — always use
   pnpm, never npm or yarn. Install with `pnpm install --frozen-lockfile` in CI.
-- **Node**: >= 20.
+- **Node**: 20.19.x or >= 22.12 for the corporate build. The production Pages workflows use Node 22.
 
 ## Build / serve / check commands
 
